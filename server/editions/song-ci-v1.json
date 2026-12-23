@@ -1,0 +1,29 @@
+[
+  {
+    "baselineId": "宋_song_ci_8498592",
+    "author": "寇准",
+    "title": "江南春・秋风清",
+    "original": "波渺渺，柳依依。\n孤村芳草远，斜日杏花飞。\n江南春尽离肠远，苹满汀洲人未归。",
+    "before": "江南春尽离肠远",
+    "after": "江南春尽离肠断",
+    "evidence": "https://zh.wikisource.org/wiki/詞綜_(四庫全書本)/卷04"
+  },
+  {
+    "baselineId": "宋_song_ci_8324627",
+    "author": "柳永",
+    "title": "征部乐",
+    "original": "雅欢幽会，良辰可惜虚抛掷。\n每追念、狂踪旧迹。\n长祗恁、愁闷朝夕。\n凭谁去、花衢觅。\n细说此中端的。\n道向我、转觉厌厌，役梦劳魂苦相忆。\n须知最有，风前月下，心事始终难得。\n但愿我、虫虫心下，把人看待，长是初相识。\n况渐逢春色。\n便是有、举场消息。\n待这回、好好怜伊，更不轻离拆。",
+    "before": "长是初相识",
+    "after": "长似初相识",
+    "evidence": "https://www.gushiwen.cn/mingju/juv_9e09c4bfb448.aspx"
+  },
+  {
+    "baselineId": "宋_song_ci_7179620",
+    "author": "欧阳修",
+    "title": "渔家傲",
+    "original": "五月榴花妖艳烘。\n绿杨带雨垂垂重。\n五色新丝缠角粽。\n金盘送。\n生绡画扇盘双凤。\n正是浴兰时节动。\n菖蒲酒美清尊共。\n叶里黄骊时一弄。\n犹瞢忪。\n等闲惊破纱窗梦。",
+    "before": "叶里黄骊时一弄",
+    "after": "叶里黄鹂时一弄",
+    "evidence": "https://china.nmgnews.com.cn/system/2020/06/22/012932310.shtml"
+  }
+]

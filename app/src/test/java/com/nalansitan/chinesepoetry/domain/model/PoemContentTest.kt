@@ -18,4 +18,15 @@ class PoemContentTest {
     @Test fun ignoresEmptyLinesAcrossMixedLineEndings() {
         assertEquals(listOf("甲", "乙", "丙"), splitPoemContent("\r\n甲\r\n\r\n乙|\n丙\n"))
     }
+
+    @Test fun preservesPunctuationAndFlagsOnlyCompleteGaps() {
+        assertEquals("甲。乙。", listOf("甲。", "乙。").previewText(false))
+        assertEquals("甲，乙", listOf("甲", "乙").previewText(false))
+        assertEquals("原文仅存占位符，待核对", listOf("□□，□□。").previewText(false))
+        assertEquals("〔缺2字〕，王𡌴。", listOf("□□，王𡌴。").previewText(false))
+    }
+
+    @Test fun missingCharactersAreMarkedWithoutDroppingRareGlyphs() {
+        assertEquals("𡌴〔缺2字〕，〔缺〕扁舟", "𡌴□□，□扁舟".markGaps())
+    }
 }

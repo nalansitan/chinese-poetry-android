@@ -47,10 +47,15 @@ abstract class PoetryDatabase : RoomDatabase() {
         /**
          * Callback 用于在数据库打开后补充服务器数据库缺失的列
          */
-        private val openCallback = object : RoomDatabase.Callback() {
+        private fun openCallback(context: Context) = object : RoomDatabase.Callback() {
             override fun onOpen(db: SupportSQLiteDatabase) {
                 super.onOpen(db)
                 addMissingColumns(db)
+                try {
+                    OfflineEdition.apply(db, context.assets)
+                } catch (e: Exception) {
+                    Log.e("PoetryDatabase", "离线校勘未完成，下次打开重试", e)
+                }
             }
         }
 
@@ -88,7 +93,7 @@ abstract class PoetryDatabase : RoomDatabase() {
                     DATABASE_NAME
                 )
                     .createFromAsset(ASSET_DB_PATH)
-                    .addCallback(openCallback)
+                    .addCallback(openCallback(context.applicationContext))
                     .fallbackToDestructiveMigration()
                     .build()
                     .also { INSTANCE = it }
@@ -101,7 +106,7 @@ abstract class PoetryDatabase : RoomDatabase() {
                 PoetryDatabase::class.java,
                 DATABASE_NAME
             )
-                .addCallback(openCallback)
+                .addCallback(openCallback(context.applicationContext))
                 .fallbackToDestructiveMigration()
                 .build()
         }

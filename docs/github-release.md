@@ -1,7 +1,7 @@
 # GitHub Release 与离线数据包
 
 推荐将 APK 和数据库分开发布：数据库使用 `data-2026-11-06` 这样的独立 tag，
-应用使用 `v1.2`。仅 `v*` 触发 APK 工作流。不要把数据库提交进 Git 或 Git LFS。
+应用使用 `v1.3`。仅 `v*` 触发 APK 工作流。不要把数据库提交进 Git 或 Git LFS。
 
 ## 1. 生成数据库附件
 
@@ -55,13 +55,13 @@ APK 版本检查已独立使用 GitHub Releases API，不需要自建服务。�
 ./gradlew test lint assembleRelease
 ```
 
-当前 `versionName = "1.2"`、`versionCode = 10200`，对应 tag 为 `v1.2`。
+当前 `versionName = "1.3"`、`versionCode = 10300`，对应 tag 为 `v1.3`。
 每次升级须增加版本号，并遵守 `major * 10000 + minor * 100 + patch`。
 确认变更已提交并推送后，再创建并推送 tag：
 
 ```bash
-git tag v1.2
-git push origin v1.2
+git tag v1.3
+git push origin v1.3
 ```
 
 工作流运行测试、lint、Release 构建和签名验证，再发布 APK 与 `SHA256SUMS`。

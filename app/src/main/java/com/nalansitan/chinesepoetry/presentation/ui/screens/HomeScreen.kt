@@ -191,6 +191,13 @@ fun HomeScreen(
                     }
                     item {
                         CategoryItem(
+                            name = "古文观止",
+                            icon = Icons.Default.MenuBook,
+                            onClick = { onCategoryClick(PoemType.GUWEN.value) }
+                        )
+                    }
+                    item {
+                        CategoryItem(
                             name = "诗经",
                             icon = Icons.Default.MenuBook,
                             onClick = { onCategoryClick(PoemType.SHI_JING.value) }

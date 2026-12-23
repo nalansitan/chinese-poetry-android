@@ -11,6 +11,9 @@ import com.nalansitan.chinesepoetry.data.local.entity.PoemEntity
 import kotlinx.coroutines.flow.Flow
 import androidx.sqlite.db.SupportSQLiteQuery
 
+private const val RECOMMENDABLE =
+    "type != 'guwen' AND instr(content, '�') = 0 AND instr(content, '□□□□□') = 0"
+
 /**
  * 诗词数据访问对象
  */
@@ -25,10 +28,10 @@ interface PoemDao {
     @Query("SELECT * FROM poems WHERE id = :id")
     fun observeById(id: String): Flow<PoemEntity?>
 
-    @Query("SELECT * FROM poems ORDER BY RANDOM() LIMIT 1")
+    @Query("SELECT * FROM poems WHERE $RECOMMENDABLE ORDER BY RANDOM() LIMIT 1")
     suspend fun getRandom(): PoemEntity?
 
-    @Query("SELECT * FROM poems ORDER BY RANDOM() LIMIT :limit")
+    @Query("SELECT * FROM poems WHERE $RECOMMENDABLE ORDER BY RANDOM() LIMIT :limit")
     suspend fun getRandomList(limit: Int): List<PoemEntity>
 
     @Query("SELECT * FROM poems WHERE type = :type ORDER BY id ASC")
@@ -46,7 +49,8 @@ interface PoemDao {
     @Query(
         """
         SELECT * FROM poems
-        WHERE dynasty = :dynastyValue OR dynasty = :dynastyDisplayName
+        WHERE (dynasty = :dynastyValue OR dynasty = :dynastyDisplayName)
+        AND $RECOMMENDABLE
         ORDER BY RANDOM()
         LIMIT :limit
         """
@@ -116,7 +120,7 @@ interface PoemDao {
 
     // ==================== 删除操作 ====================
 
-    @Query("DELETE FROM poems WHERE id = :id")
+    @Query("DELETE FROM poems WHERE id = :id AND is_favorite = 0 AND NOT EXISTS (SELECT 1 FROM user_activities WHERE poem_id = :id)")
     suspend fun deleteById(id: String)
 
     @Query("DELETE FROM poems")

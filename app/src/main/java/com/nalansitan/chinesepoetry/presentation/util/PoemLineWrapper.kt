@@ -21,8 +21,9 @@ fun wrapPoemLine(
     var currentIndex = 0
 
     while (currentIndex < text.length) {
-        var maxFitEnd = currentIndex + 1
+        var maxFitEnd = text.offsetByCodePoints(currentIndex, 1)
         for (end in (currentIndex + 1)..text.length) {
+            if (text[end - 1].isHighSurrogate()) continue
             val candidate = text.substring(currentIndex, end)
             if (fitsWidth(candidate, textMeasurer, style, maxWidthPx)) {
                 maxFitEnd = end
@@ -65,7 +66,7 @@ private fun rebalanceTrailingShortLine(
         .takeLastWhile { it !in BREAK_PUNCTUATION }
         .takeLast(2)
 
-    if (transferable.isEmpty() || transferable.length >= previous.length) return
+    if (transferable.isEmpty() || transferable.first().isLowSurrogate() || transferable.length >= previous.length) return
 
     val candidatePrevious = previous.dropLast(transferable.length).trimEnd()
     val candidateLast = (transferable + lastSegment).trimStart()

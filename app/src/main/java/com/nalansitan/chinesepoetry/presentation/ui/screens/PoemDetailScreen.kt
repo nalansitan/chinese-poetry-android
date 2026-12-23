@@ -53,7 +53,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.nalansitan.chinesepoetry.data.local.entity.PoemType
 import com.nalansitan.chinesepoetry.domain.model.Poem
+import com.nalansitan.chinesepoetry.domain.model.markGaps
+import com.nalansitan.chinesepoetry.domain.model.onlyPlaceholders
 import com.nalansitan.chinesepoetry.presentation.ui.components.LoadingState
 import com.nalansitan.chinesepoetry.presentation.ui.theme.PoetryColors
 import com.nalansitan.chinesepoetry.presentation.util.wrapPoemLine
@@ -241,9 +244,9 @@ private fun PoemDetailContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // 词牌名（如果有）
-        if (poem.rhythmic != null) {
+        poem.distinctRhythmic?.let { rhythmic ->
             Text(
-                text = poem.rhythmic,
+                text = rhythmic,
                 style = MaterialTheme.typography.labelLarge,
                 color = PoetryColors.MediumGray
             )
@@ -284,7 +287,19 @@ private fun PoemDetailContent(
         Spacer(modifier = Modifier.height(32.dp))
         
         // 诗词内容
-        if (isVerticalLayout) {
+        if (poem.content.onlyPlaceholders()) {
+            Text("原文仅存占位符，待核对", color = PoetryColors.MediumGray)
+        } else if (poem.type == PoemType.GUWEN) {
+            Text("古文观止 · ${poem.chapter.orEmpty()}", color = PoetryColors.MediumGray)
+            poem.content.forEach { paragraph ->
+                Text(
+                    text = "　　$paragraph",
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = PoetryColors.DarkBrown
+                )
+            }
+        } else if (isVerticalLayout) {
             // 竖排显示
             VerticalPoemContent(poem = poem)
         } else {
@@ -312,7 +327,7 @@ private fun HorizontalPoemContent(poem: Poem) {
     ) {
         poem.content.forEach { line ->
             BalancedPoemLine(
-                text = line,
+                text = line.markGaps(),
                 style = MaterialTheme.typography.bodyLarge,
                 color = PoetryColors.DarkBrown,
                 modifier = Modifier.fillMaxWidth()
@@ -374,9 +389,9 @@ private fun VerticalPoemContent(poem: Poem) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(horizontal = 8.dp)
             ) {
-                line.toList().forEach { char ->
+                line.markGaps().codePoints().toArray().forEach { codePoint ->
                     Text(
-                        text = char.toString(),
+                        text = String(Character.toChars(codePoint)),
                         style = MaterialTheme.typography.bodyLarge,
                         color = PoetryColors.DarkBrown,
                         modifier = Modifier.padding(vertical = 2.dp)

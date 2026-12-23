@@ -25,3 +25,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The bundled guwen-v1.json contains simplified text and metadata adapted from
+chinese-poetry/chinese-poetry, 蒙学/guwenguanzhi.json, revision
+b8594f81a89752241442f2ce267d6f66f96704ee, under the MIT license above.
+song-ci-v1.json uses the same project's Song lyrics. Research leads:
+bgc2017, https://github.com/chinese-poetry/chinese-poetry/issues/261
+The issue list is not redistributed. See DATA_SOURCES.md for individual readings.
+
+Poetry Rare Han is a renamed subset of Plangothic P1/P2 V2.9.5795.
+Copyright (c) 2024 by Fitzgerald P. Köeingsegg. All rights reserved.
+https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project
+The modified font is distributed under the SIL Open Font License 1.1.
+See assets/Plangothic-OFL.txt for the full license.

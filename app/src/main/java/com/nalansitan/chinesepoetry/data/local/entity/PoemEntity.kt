@@ -85,6 +85,7 @@ enum class PoemType(val value: String) {
     NALAN_CI("nalan_ci"),
     CAO_CAO("cao_cao"),
     YOU_MENG_YING("you_meng_ying"),
+    GUWEN("guwen"),
     SI_SHU("si_shu"),
     UNKNOWN("unknown");
 
@@ -105,6 +106,10 @@ enum class Dynasty(val value: String, val displayName: String) {
     PRE_QIN("pre_qin", "先秦"),
     THREE_KINGDOMS("three_kingdoms", "三国"),
     YUAN("yuan", "元"),
+    HAN("han", "两汉"),
+    WEI_JIN("wei_jin", "魏晋"),
+    SOUTH_NORTH("south_north", "南北朝"),
+    MING("ming", "明"),
     QING("qing", "清"),
     UNKNOWN("unknown", "未知");
 

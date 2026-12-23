@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 
 from opencc import OpenCC
+from edition import apply_edition
 
 
 _opencc = OpenCC('t2s')
@@ -742,13 +743,18 @@ def insert_poems(conn: sqlite3.Connection, poems: List[Dict]):
         for poem in poems
     ]
 
-    cursor = conn.cursor()
-    cursor.executemany('''
-        INSERT INTO poems 
-        (id, title, author_name, author_id, dynasty, content, type, rhythmic, chapter, section, comment, appreciation, notes, translation)
-        VALUES 
-        (:id, :title, :author_name, :author_id, :dynasty, :content, :type, :rhythmic, :chapter, :section, :comment, :appreciation, :notes, :translation)
-    ''', normalized_poems)
+    # Identical upstream rows can recur across files. A conflicting ID still fails.
+    fields = ("id", "title", "author_name", "author_id", "dynasty", "content",
+              "type", "rhythmic", "chapter", "section", "comment", "appreciation",
+              "notes", "translation")
+    names = ", ".join(fields)
+    values = ", ".join(f":{field}" for field in fields)
+    same = " AND ".join(f"{field} IS :{field}" for field in fields)
+    conn.executemany(
+        f"INSERT INTO poems ({names}) SELECT {values} "
+        f"WHERE NOT EXISTS (SELECT 1 FROM poems WHERE {same})",
+        normalized_poems,
+    )
     conn.commit()
 
 
@@ -783,7 +789,7 @@ def update_poem_counts(conn: sqlite3.Connection):
     cursor.execute('''
         UPDATE authors 
         SET poem_count = (
-            SELECT COUNT(*) FROM poems 
+            SELECT COUNT(*) FROM poems INDEXED BY index_poems_author_name
             WHERE poems.author_name = authors.name 
             AND poems.dynasty = authors.dynasty
         )
@@ -813,22 +819,22 @@ def convert_data(input_dir: str, output_db: str):
     conn = sqlite3.connect(temp_output_path)
     create_tables(conn)
     
-    total_poems = 0
-    
     try:
         # 导入各类诗词
-        total_poems += import_tang_poems(input_path, conn)
-        total_poems += import_song_poems(input_path, conn)
-        total_poems += import_song_ci(input_path, conn)
-        total_poems += import_shijing(input_path, conn)
-        total_poems += import_lunyu(input_path, conn)
-        total_poems += import_chuci(input_path, conn)
-        total_poems += import_yuanqu(input_path, conn)
-        total_poems += import_nalanxingde(input_path, conn)
-        total_poems += import_wudai(input_path, conn)
-        total_poems += import_caocao(input_path, conn)
-        total_poems += import_youmengying(input_path, conn)
-        total_poems += import_sishu(input_path, conn)
+        import_tang_poems(input_path, conn)
+        import_song_poems(input_path, conn)
+        import_song_ci(input_path, conn)
+        import_shijing(input_path, conn)
+        import_lunyu(input_path, conn)
+        import_chuci(input_path, conn)
+        import_yuanqu(input_path, conn)
+        import_nalanxingde(input_path, conn)
+        import_wudai(input_path, conn)
+        import_caocao(input_path, conn)
+        import_youmengying(input_path, conn)
+        import_sishu(input_path, conn)
+        apply_edition(conn)
+        total_poems = conn.execute("SELECT COUNT(*) FROM poems").fetchone()[0]
         
         # 导入作者
         import_authors(input_path, conn)

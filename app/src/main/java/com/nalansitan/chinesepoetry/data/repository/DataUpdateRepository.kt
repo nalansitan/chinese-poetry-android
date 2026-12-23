@@ -1,5 +1,8 @@
 package com.nalansitan.chinesepoetry.data.repository
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.nalansitan.chinesepoetry.data.local.database.OfflineEdition
 import com.nalansitan.chinesepoetry.data.local.database.PoetryDatabase
 import com.nalansitan.chinesepoetry.data.local.entity.AuthorEntity
 import com.nalansitan.chinesepoetry.data.local.entity.PoemEntity
@@ -20,6 +23,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class DataUpdateRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val apiServiceProvider: ApiServiceProvider,
     private val database: PoetryDatabase,
     private val dataStore: DataStoreManager
@@ -164,7 +168,9 @@ class DataUpdateRepository @Inject constructor(
                         isFavorite = existing?.isFavorite ?: false,
                         createdAt = existing?.createdAt ?: System.currentTimeMillis()
                     )
-                    database.poemDao().insert(entity)
+                    // REPLACE deletes the parent row and cascades into reading history.
+                    if (existing == null) database.poemDao().insert(entity)
+                    else database.poemDao().update(entity)
                     processedItems++
                     if (totalItems > 0) {
                         onProgress((processedItems * 100 / totalItems))
@@ -187,6 +193,7 @@ class DataUpdateRepository @Inject constructor(
                         onProgress((processedItems * 100 / totalItems))
                     }
                 }
+                OfflineEdition.apply(database.openHelper.writableDatabase, context.assets, refresh = true)
             }
         }
     }

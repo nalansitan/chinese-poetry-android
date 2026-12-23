@@ -313,7 +313,7 @@ class DatabaseDownloadManager @Inject constructor(
             if (update) {
                 DatabaseCompatibility.clearPatchMarker(unpacked)
                 DatabaseCompatibility.patchDatabaseForRoom(unpacked)
-                DatabaseContentUpdater.merge(database.get(), unpacked, checkNotNull(installedVersion).version)
+                DatabaseContentUpdater.merge(database.get(), unpacked, checkNotNull(installedVersion).version, context.assets)
             } else {
                 DatabaseCompatibility.clearPatchMarker(dbFile)
                 check(DatabaseFileInstaller.install(unpacked, dbFile, unpacked.length()) {

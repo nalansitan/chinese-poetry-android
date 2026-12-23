@@ -46,6 +46,8 @@ Room 数据库名为 `poetry.db`，包含：
 - `AuthorEntity`：作者资料与作品数量；
 - `UserActivityEntity`：用户阅读活动。
 
+`OfflineEdition` 在非空数据库打开时应用内置内容包，以辅助表 `offline_editions` 记录修订。公开数据包通过 `DatabaseContentUpdater` 按 ID 合并，在线增量由 `DataUpdateRepository` 写入。两条路径均在事务内重新检查校勘，防止旧文覆盖修订。详见[校勘实现](edition.md)。
+
 数据库兼容逻辑集中在 `DatabaseCompatibility` 和 `PoetryDatabase`。修改表结构时，应提供明确迁移并验证服务端生成的数据库能被当前客户端打开，避免继续依赖破坏性迁移。
 
 DataStore 保存显示设置、数据版本、更新状态、搜索历史和服务器 URL。客户端不再保存服务器账号密码，应用数据备份默认关闭。

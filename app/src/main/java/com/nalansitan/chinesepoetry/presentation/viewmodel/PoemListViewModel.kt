@@ -84,6 +84,7 @@ class PoemListViewModel @Inject constructor(
                     PoemType.NALAN_CI -> "纳兰性德"
                     PoemType.CAO_CAO -> "曹操诗集"
                     PoemType.YOU_MENG_YING -> "幽梦影"
+                    PoemType.GUWEN -> "古文观止"
                     PoemType.SI_SHU -> "四书五经"
                     PoemType.UNKNOWN -> "其他"
                 }

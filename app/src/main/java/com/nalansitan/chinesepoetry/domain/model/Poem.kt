@@ -32,8 +32,11 @@ data class Poem(
     /**
      * 获取显示标题（带词牌名）
      */
+    val distinctRhythmic: String?
+        get() = rhythmic?.takeIf { it.isNotBlank() && it != title }
+
     fun getDisplayTitle(): String {
-        return if (rhythmic != null && type == PoemType.SONG_CI) {
+        return if (distinctRhythmic != null && type == PoemType.SONG_CI) {
             "$rhythmic · $title"
         } else {
             title

@@ -10,6 +10,8 @@ An open-source offline Chinese poetry reader for Android. It formats data from
 and stores it in a local SQLite database. The database can be downloaded or imported from a local file during
 initial setup; afterward, poems can be read, searched, and saved offline.
 
+[下载最新版](https://github.com/nalansitan/chinese-poetry-android/releases/latest) · [更新日志](CHANGELOG.md)
+
 ## 项目结构
 
 ```
@@ -130,9 +132,12 @@ AAB 输出目录：
 包含：
 - 唐诗（5.5万首）
 - 宋诗（26万首）
-- 宋词（2.1万首）
+- 宋词（2.1万首，首批校勘 3 处）
+- 古文观止（12 卷 222 篇）
 - 诗经
 - 论语
+
+[阅读与校勘设计](docs/reading-design.md) · [数据检测及升级实现](docs/edition.md) · [校勘来源及授权](DATA_SOURCES.md)
 
 ## License
 

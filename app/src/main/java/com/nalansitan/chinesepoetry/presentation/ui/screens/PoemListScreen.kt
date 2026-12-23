@@ -34,7 +34,6 @@ import com.nalansitan.chinesepoetry.presentation.viewmodel.PoemListViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PoemListScreen(
-    title: String,
     onBackClick: () -> Unit,
     onPoemClick: (String) -> Unit,
     viewModel: PoemListViewModel = hiltViewModel()
@@ -46,7 +45,7 @@ fun PoemListScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = title,
+                        text = viewModel.getTitle(),
                         style = MaterialTheme.typography.headlineMedium
                     )
                 },

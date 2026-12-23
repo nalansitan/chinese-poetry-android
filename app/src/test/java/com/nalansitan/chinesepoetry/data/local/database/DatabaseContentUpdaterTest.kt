@@ -54,4 +54,23 @@ class DatabaseContentUpdaterTest {
             sql.executeQuery("SELECT count(*) FROM poems WHERE id='new'").use { it.next(); assertEquals(0, it.getInt(1)) }
         }
     }
+
+    @Test fun matchesEachExistingWorkAndAuthorByItsOwnId() = fixture { connection ->
+        connection.createStatement().use { sql ->
+            sql.execute("INSERT INTO poems(id,title) VALUES ('second','old2')")
+            sql.execute("INSERT INTO incoming.poems(id,title,content) VALUES ('second','unique','text2')")
+            sql.execute("INSERT INTO authors(id,name) VALUES ('a','old'), ('b','old2')")
+            sql.execute("INSERT INTO incoming.authors(id,name) VALUES ('b','other')")
+            DatabaseContentUpdater.mergeStatements().forEach { sql.execute(it) }
+            sql.executeQuery("SELECT title,content FROM poems WHERE id='second'").use {
+                assertTrue(it.next())
+                assertEquals("unique", it.getString(1))
+                assertEquals("text2", it.getString(2))
+            }
+            sql.executeQuery("SELECT name FROM authors WHERE id='b'").use {
+                assertTrue(it.next())
+                assertEquals("other", it.getString(1))
+            }
+        }
+    }
 }

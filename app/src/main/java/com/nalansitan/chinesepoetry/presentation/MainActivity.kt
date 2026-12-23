@@ -309,29 +309,8 @@ fun PoetryApp(hasPendingUpdate: Boolean) {
                         defaultValue = null
                     }
                 )
-            ) { backStackEntry ->
-                val type = backStackEntry.arguments?.getString("type")
-                val dynasty = backStackEntry.arguments?.getString("dynasty")
-                val author = backStackEntry.arguments?.getString("author")
-                
-                val title = when {
-                    type != null -> {
-                        when (type) {
-                            "tang_shi" -> "唐诗"
-                            "song_shi" -> "宋诗"
-                            "song_ci" -> "宋词"
-                            "shi_jing" -> "诗经"
-                            "lun_yu" -> "论语"
-                            else -> "诗词列表"
-                        }
-                    }
-                    dynasty != null -> "${dynasty}诗"
-                    author != null -> "$author 的诗"
-                    else -> "诗词列表"
-                }
-                
+            ) {
                 PoemListScreen(
-                    title = title,
                     onBackClick = { navController.popBackStack() },
                     onPoemClick = { poemId ->
                         navController.navigate(Screen.PoemDetail.createRoute(poemId))

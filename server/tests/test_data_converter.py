@@ -44,6 +44,8 @@ class DataConverterTests(unittest.TestCase):
             "translation": None,
         }
         data_converter.insert_poems(connection, [base])
+        data_converter.insert_poems(connection, [base])
+        self.assertEqual(1, connection.execute("SELECT COUNT(*) FROM poems").fetchone()[0])
 
         with self.assertRaises(sqlite3.IntegrityError):
             data_converter.insert_poems(connection, [{**base, "title": "乙", "content": "第二首"}])

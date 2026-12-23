@@ -19,7 +19,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nalansitan.chinesepoetry.data.local.entity.PoemType
 import com.nalansitan.chinesepoetry.domain.model.Poem
+import com.nalansitan.chinesepoetry.domain.model.markGaps
+import com.nalansitan.chinesepoetry.domain.model.previewText
 import com.nalansitan.chinesepoetry.presentation.ui.theme.PoetryColors
 import com.nalansitan.chinesepoetry.presentation.util.wrapPoemLine
 
@@ -61,7 +64,8 @@ fun PoemCard(
             
             // 作者
             Text(
-                text = poem.getAuthorDisplay(),
+                text = if (poem.type == PoemType.GUWEN) "${poem.chapter} · ${poem.getAuthorDisplay()}"
+                       else poem.getAuthorDisplay(),
                 style = MaterialTheme.typography.bodySmall,
                 color = PoetryColors.MediumGray
             )
@@ -70,11 +74,8 @@ fun PoemCard(
             if (showPreview && poem.content.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 
-                val previewText = poem.content.take(2).joinToString("，") +
-                        if (poem.content.size > 2) "..." else ""
-                
                 Text(
-                    text = previewText,
+                    text = poem.content.previewText(poem.type == PoemType.GUWEN),
                     style = MaterialTheme.typography.bodyMedium,
                     color = PoetryColors.LightInk,
                     maxLines = 2,
@@ -129,7 +130,8 @@ fun DailyPoemCard(
             
             // 作者
             Text(
-                text = poem.getAuthorDisplay(),
+                text = if (poem.type == PoemType.GUWEN) "${poem.chapter} · ${poem.getAuthorDisplay()}"
+                       else poem.getAuthorDisplay(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = PoetryColors.MediumGray
             )
@@ -139,7 +141,7 @@ fun DailyPoemCard(
             // 内容（显示前4句）
             poem.content.take(4).forEach { line ->
                 WrappedPoemCardLine(
-                    text = line,
+                    text = line.markGaps(),
                     style = MaterialTheme.typography.bodyLarge,
                     color = PoetryColors.DarkBrown,
                     modifier = Modifier.padding(vertical = 2.dp)
