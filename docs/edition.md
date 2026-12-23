@@ -46,10 +46,10 @@ song-ci.jsonl 保留原分卷文件名、疑句和命中 ID。按原文片段在
 在仓库根目录使用干净副本打包。输出目录应为新目录，以免重打包清除已签名文件。
 
 ```bash
-python3 scripts/package_database.py dist/edition-v2/poetry.db dist/data-2026-12-23-02 \
-  --data-version 2026122302 \
-  --download-url https://github.com/nalansitan/chinese-poetry-android/releases/download/data-2026-12-23-02/poetry.db.gz
-cp NOTICE DATA_SOURCES.md dist/data-2026-12-23-02/
+python3 scripts/package_database.py dist/edition-v2/poetry.db dist/corpus-2026-12-23-02 \
+  --data-version 2026122302 --min-app-version-code 10400 \
+  --download-url https://github.com/nalansitan/chinese-poetry-android/releases/download/corpus-2026-12-23-02/poetry.db.gz
+cp NOTICE DATA_SOURCES.md dist/corpus-2026-12-23-02/
 ```
 
 通过真机验收后，按[发布指南](github-release.md)检查版本递增并签名发布。确认线上附件可用后再同步保底 URL、数据库 SHA-256 和版本号。不要单独调高版本号。
@@ -82,6 +82,6 @@ python3 scripts/build_rare_font.py dist/edition-v1/poetry.db PlangothicP1-Regula
 
 ## 缺文说明修订 2
 
-候选包 data-2026-12-23-02 使用旧版 ID，数据版本 2026122302，结构仍为 1。Android 和 Python 共用仓库内置的 gap-notes-v2.sql，不执行远程提供的脚本。仅处理正文含 U+25A1 的记录，末尾已含“【缺文说明】”的记录不重复追加。以后补全正文时须同步清理该段，保留其前的既有注释。
+候选包 corpus-2026-12-23-02 使用旧版 ID，数据版本 2026122302，结构仍为 1。Android 和 Python 共用仓库内置的 gap-notes-v2.sql，不执行远程提供的脚本。仅处理正文含 U+25A1 的记录，末尾已含“【缺文说明】”的记录不重复追加。以后补全正文时须同步清理该段，保留其前的既有注释。
 
-测试库中 2,985 篇获得说明，无重复、正文变化、旧注丢失或无方块误标。真机通过覆盖安装验证从修订 1 升至 2，并在《小蓬莱歌》详情页确认显示。上文签名包合并路径的实测版本为 2026122301，本次 2026122302 只生成本地候选文件，未签名发布。
+测试库中 2,985 篇获得说明，无重复、正文变化、旧注丢失或无方块误标。真机通过覆盖安装验证从修订 1 升至 2，并在《小蓬莱歌》详情页确认显示。上文签名包合并路径的实测版本为 2026122301，v1.4 另已用实际签名清单和压缩包在独立测试应用上验证 2026122302 的解压、合并及用户记录保留。

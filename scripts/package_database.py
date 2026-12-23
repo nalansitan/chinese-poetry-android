@@ -10,13 +10,18 @@ from typing import Optional
 
 
 def package_database(database: Path, output: Path, *, data_version: Optional[int] = None,
-                     download_url: Optional[str] = None, schema_version: int = 1) -> dict:
+                     download_url: Optional[str] = None, schema_version: int = 1,
+                     min_app_version_code: Optional[int] = None) -> dict:
     if (data_version is None) != (download_url is None):
         raise ValueError("data_version and download_url must be provided together")
+    if (data_version is None) != (min_app_version_code is None):
+        raise ValueError("signed releases require --min-app-version-code")
     if data_version is not None:
+        if not 10400 <= min_app_version_code <= 2100000000:
+            raise ValueError("corpus releases require at least Android app v1.4 (10400)")
         if data_version <= 0 or schema_version != 1:
             raise ValueError("Expected a positive data version and supported schema version 1")
-        prefix = "https://github.com/nalansitan/chinese-poetry-android/releases/download/"
+        prefix = "https://github.com/nalansitan/chinese-poetry-android/releases/download/corpus-"
         if not download_url.startswith(prefix) or any(c.isspace() for c in download_url):
             raise ValueError("Expected a public GitHub Release asset URL")
     with sqlite3.connect(f"{database.resolve().as_uri()}?mode=ro", uri=True) as conn:
@@ -46,7 +51,7 @@ def package_database(database: Path, output: Path, *, data_version: Optional[int
         "archive_size": archive.stat().st_size,
     }
     if data_version is not None:
-        manifest.update(data_version=data_version, schema_version=schema_version, download_url=download_url)
+        manifest.update(data_version=data_version, min_app_version_code=min_app_version_code, schema_version=schema_version, download_url=download_url)
     (output / "database-manifest.sig").unlink(missing_ok=True)
     (output / "database-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (output / "SHA256SUMS").write_text(f"{manifest['archive_sha256']}  poetry.db.gz\n")
@@ -58,8 +63,10 @@ if __name__ == "__main__":
     parser.add_argument("database", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--data-version", type=int)
+    parser.add_argument("--min-app-version-code", type=int)
     parser.add_argument("--download-url")
     parser.add_argument("--schema-version", type=int, default=1)
     args = parser.parse_args()
     print(json.dumps(package_database(args.database, args.output, data_version=args.data_version,
-                                      download_url=args.download_url, schema_version=args.schema_version), indent=2))
+                                      download_url=args.download_url, schema_version=args.schema_version,
+                                      min_app_version_code=args.min_app_version_code), indent=2))

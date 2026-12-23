@@ -2,6 +2,7 @@
 
 这里维护面向开发者和贡献者的长期文档。内容以当前源码为准，不保留工具生成的元数据和重复分析。
 
+- [Android 构建与签名](build.md)
 - [古文阅读与校勘产品设计](reading-design.md)
 - [数据检测、离线校勘与旧库升级实现](edition.md)
 - [架构说明](architecture.md)：Android 端的分层、依赖方向和主要模块

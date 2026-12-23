@@ -13,17 +13,17 @@ class DatabaseReleasePolicyTest {
     companion object {
         private val keys = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
     }
-    private val policy = DatabaseReleasePolicy(keys.public)
+    private val policy = DatabaseReleasePolicy(keys.public, 10400)
     private val builtin = DatabaseRelease(1, 1, "https://example.com/base.db.gz", "a".repeat(64), 1024, 100)
     private fun data(version: Long) = builtin.copy(version = version,
-        url = DatabaseReleasePolicy.DOWNLOAD_PREFIX + "data-$version/poetry.db.gz")
+        url = DatabaseReleasePolicy.DOWNLOAD_PREFIX + "corpus-$version/poetry.db.gz")
     private fun bytes(data: DatabaseRelease) = Gson().toJson(data).toByteArray()
     private fun sign(bytes: ByteArray) = Signature.getInstance("SHA256withRSA").run {
         initSign(keys.private); update(bytes); sign()
     }
     private fun release(version: Long, draft: Boolean = false, prerelease: Boolean = false): GitHubRelease {
-        val root = DatabaseReleasePolicy.DOWNLOAD_PREFIX + "data-$version/"
-        return GitHubRelease("data-$version", draft, prerelease, publishedAt = "2026-11-07T00:00:00Z",
+        val root = DatabaseReleasePolicy.DOWNLOAD_PREFIX + "corpus-$version/"
+        return GitHubRelease("corpus-$version", draft, prerelease, publishedAt = "2026-11-07T00:00:00Z",
             assets = listOf(GitHubAsset("database-manifest.json", root + "database-manifest.json", 512),
                 GitHubAsset("database-manifest.sig", root + "database-manifest.sig", 256),
                 GitHubAsset("poetry.db.gz", data(version).url, 100)))
@@ -31,7 +31,7 @@ class DatabaseReleasePolicyTest {
     private fun responses(vararg releases: GitHubRelease): MutableMap<String, ByteArray> {
         val map = mutableMapOf(DatabaseReleasePolicy.RELEASES_URL to Gson().toJson(releases).toByteArray())
         releases.forEach {
-            val version = it.tagName!!.removePrefix("data-").toLong()
+            val version = it.tagName!!.removePrefix("corpus-").toLong()
             map[policy.assetUrl(it, "database-manifest.json")!!] = bytes(data(version))
             map[policy.assetUrl(it, "database-manifest.sig")!!] = sign(bytes(data(version)))
         }
@@ -43,7 +43,7 @@ class DatabaseReleasePolicyTest {
         assertEquals(data(2), policy.verify(original, sign(original)))
         assertThrows(IllegalArgumentException::class.java) { policy.verify(bytes(data(3)), sign(original)) }
         val otherKey = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
-        assertThrows(IllegalArgumentException::class.java) { DatabaseReleasePolicy(otherKey.public).verify(original, sign(original)) }
+        assertThrows(IllegalArgumentException::class.java) { DatabaseReleasePolicy(otherKey.public, 10400).verify(original, sign(original)) }
     }
     @Test fun rejectsIncompatibleAndUnsafeManifestFields() {
         for (invalid in listOf(data(2).copy(schemaVersion = 2), data(2).copy(sha256 = "bad"),
@@ -56,7 +56,7 @@ class DatabaseReleasePolicyTest {
         val unsigned = release(2).copy(assets = release(2).assets!!.filter { it.name != "database-manifest.sig" })
         val json = Gson().toJson(listOf(release(2).copy(tagName = "v1.2"), release(3, draft = true),
             release(4, prerelease = true), unsigned, release(5))).toByteArray()
-        assertEquals(listOf("data-5"), policy.candidates(json).map { it.tagName })
+        assertEquals(listOf("corpus-5"), policy.candidates(json).map { it.tagName })
     }
     @Test fun selectsHighestSignedDataVersionRatherThanListOrder() = runBlocking {
         val responses = responses(release(2), release(4), release(3))
@@ -132,4 +132,43 @@ class DatabaseReleasePolicyTest {
         assertEquals(listOf(2L, 1L), attempts)
     }
 
+
+    @Test fun signedMinimumFiltersInstallAndRequestsUpgradeOnManualCheck() = runBlocking {
+        val newest = release(4)
+        val map = responses(newest, release(3))
+        val future = data(4).copy(minAppVersionCode = 10502)
+        map[policy.assetUrl(newest, "database-manifest.json")!!] = bytes(future)
+        map[policy.assetUrl(newest, "database-manifest.sig")!!] = sign(bytes(future))
+        var blocked: DatabaseRelease? = null
+        val compatible = policy.discover(builtin, onBlocked = { blocked = it }) { url, _ -> map.getValue(url) }
+        assertEquals(data(3), compatible?.data)
+        assertEquals(future, blocked)
+        val error = assertThrows(AppUpgradeRequired::class.java) {
+            runBlocking { policy.discover(builtin, strict = true) { url, _ -> map.getValue(url) } }
+        }
+        assertTrue(error.message!!.contains("v1.5.2"))
+        assertTrue(future.supports(10502))
+        assertFalse(future.supports(10501))
+        assertNull(policy.discover(future, strict = true) { url, _ -> map.getValue(url) })
+    }
+
+    @Test fun requiresSignedMinimumAndIsolatesLegacyTags() {
+        val missing = Gson().toJsonTree(data(2)).asJsonObject.apply { remove("min_app_version_code") }
+        val raw = missing.toString().toByteArray()
+        assertThrows(IllegalArgumentException::class.java) { policy.verify(raw, sign(raw)) }
+        val legacy = release(2).copy(tagName = "data-2")
+        assertTrue(policy.candidates(Gson().toJson(listOf(legacy)).toByteArray()).isEmpty())
+    }
+
+    @Test fun actualOfflineManifestIsSignedAndUsable() {
+        val assets = java.io.File("src/main/assets")
+        val cert = assets.resolve("database-signing-cert.der").inputStream().use {
+            java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(it)
+        }
+        val snapshot = DatabaseReleasePolicy(cert.publicKey, 10400).verify(
+            assets.resolve("database-manifest.json").readBytes(), assets.resolve("database-manifest.sig").readBytes())
+        assertEquals(2026122302L, snapshot.version)
+        assertTrue(snapshot.supports(10400))
+        assertFalse(snapshot.supports(10300))
+    }
 }

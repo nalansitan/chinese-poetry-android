@@ -1,6 +1,7 @@
 package com.nalansitan.chinesepoetry.data.local.database
 
 import androidx.test.platform.app.InstrumentationRegistry
+import com.nalansitan.chinesepoetry.data.remote.DatabaseReleaseSource
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -14,6 +15,14 @@ class EditionMergeTest {
         val version = InstrumentationRegistry.getArguments().getString("candidateVersion")?.toLongOrNull()
         assumeTrue(version != null)
         val candidate = File(context.cacheDir, "candidate.db")
+        val archive = File(context.cacheDir, "candidate.db.gz")
+        if (archive.isFile) {
+            val signed = DatabaseReleaseSource(context).importCandidates().single { it.version == version }
+            assertEquals(signed.archiveSize, archive.length())
+            DatabasePackage.unpack(archive.inputStream(), candidate, signed.sha256)
+            assertEquals(signed.databaseSize, candidate.length())
+            DatabaseCompatibility.clearPatchMarker(candidate)
+        }
         check(candidate.isFile)
         val room = PoetryDatabase.getInstance(context)
         val db = room.openHelper.writableDatabase
@@ -33,6 +42,9 @@ class EditionMergeTest {
         assertEquals(activities, rows(history))
         assertEquals(saved, rows(favorites))
         assertEquals("222", rows("SELECT count(*) FROM poems WHERE type='guwen'").single().single())
+        if (version == 2026122302L) {
+            assertEquals("2985", rows("SELECT count(*) FROM poems WHERE instr(notes,'【缺文说明】')>0").single().single())
+        }
         check(rows("PRAGMA foreign_key_check").isEmpty())
     }
 }

@@ -1,0 +1,10 @@
+{
+  "database_sha256": "6e34d64ae79f700026b1bc64a6eea93025add456abb21d4dda4ec81dcd643216",
+  "database_size": 146157568,
+  "archive_sha256": "6d1bf517cf2522deb538ca4d6b783d539682dd791138158db9826c4f9debf153",
+  "archive_size": 63280449,
+  "data_version": 2026122302,
+  "min_app_version_code": 10400,
+  "schema_version": 1,
+  "download_url": "https://github.com/nalansitan/chinese-poetry-android/releases/download/corpus-2026-12-23-02/poetry.db.gz"
+}

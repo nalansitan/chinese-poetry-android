@@ -184,7 +184,7 @@ class SettingsViewModel @Inject constructor(
         dataOperation = viewModelScope.launch {
             availableData = null
             downloadManager.resetState()
-            _uiState.update { it.copy(dataUpdateMessage = "正在检查 GitHub 数据更新…", canUpdateData = false, checkingData = true) }
+            _uiState.update { it.copy(dataUpdateMessage = "正在检查 GitHub 数据更新…", canUpdateData = false, needsAppUpdate = false, checkingData = true) }
             try {
                 val current = downloadManager.installedDataVersion()
                 availableData = downloadManager.checkDataUpdate()
@@ -193,6 +193,8 @@ class SettingsViewModel @Inject constructor(
                         ?: "当前数据版本 $current，未发现新版",
                     canUpdateData = availableData != null
                 ) }
+            } catch (e: com.nalansitan.chinesepoetry.data.remote.AppUpgradeRequired) {
+                _uiState.update { it.copy(dataUpdateMessage = e.release.upgradeMessage(), needsAppUpdate = true) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -315,6 +317,7 @@ class SettingsViewModel @Inject constructor(
 data class SettingsUiState(
     val dataUpdateMessage: String = "从 GitHub 检查新版诗词数据",
     val canUpdateData: Boolean = false,
+    val needsAppUpdate: Boolean = false,
     val checkingData: Boolean = false,
     val fontSize: Int = 1,
     val isVerticalLayout: Boolean = false,

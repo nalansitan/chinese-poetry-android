@@ -28,7 +28,14 @@ class DatabaseReleaseSource @Inject constructor(@ApplicationContext context: Con
         val certificate = context.assets.open("database-signing-cert.der").use {
             CertificateFactory.getInstance("X.509").generateCertificate(it)
         }
-        DatabaseReleasePolicy(certificate.publicKey)
+        DatabaseReleasePolicy(certificate.publicKey, BuildConfig.VERSION_CODE)
+    }
+    // Offline import trusts exactly the signed snapshot shipped with this APK.
+    private val bundled by lazy {
+        policy.verify(
+            context.assets.open("database-manifest.json").use { it.readBytes() },
+            context.assets.open("database-manifest.sig").use { it.readBytes() }
+        ).takeIf { it.supports(BuildConfig.VERSION_CODE) }
     }
     private val preferences = context.getSharedPreferences("database_release_cache", Context.MODE_PRIVATE)
     private val client = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS)
@@ -41,18 +48,19 @@ class DatabaseReleaseSource @Inject constructor(@ApplicationContext context: Con
     suspend fun select(): DatabaseRelease = withContext(Dispatchers.IO) {
         mutex.withLock {
             selected?.let { return@withLock it }
-            if (builtin.url.isBlank()) return@withLock builtin.also { selected = it }
+            val base = bundled?.takeIf { it.version > builtin.version } ?: builtin
             _description.value = "正在检查最新数据（最多 8 秒）…"
             val now = System.currentTimeMillis()
             val last = preferences.getLong("last_attempt", 0)
             if (now - last in 0 until TimeUnit.HOURS.toMillis(1)) {
-                return@withLock (cached() ?: builtin).also { choose(it, it == builtin) }
+                return@withLock (cached()?.takeIf { it.version > base.version } ?: base).also { choose(it, it == builtin) }
             }
             preferences.edit().putLong("last_attempt", now).apply()
             val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8)
             try {
-                val verified = policy.discover(builtin) { url, limit -> fetch(url, limit, deadline) }
-                val best = verified?.data ?: builtin
+                var blocked: DatabaseRelease? = null
+                val verified = policy.discover(base, onBlocked = { blocked = it }) { url, limit -> fetch(url, limit, deadline) }
+                val best = verified?.data ?: base
                 if (verified != null) {
                     preferences.edit().putString("manifest", android.util.Base64.encodeToString(verified.bytes, android.util.Base64.NO_WRAP))
                         .putString("signature", android.util.Base64.encodeToString(verified.signature, android.util.Base64.NO_WRAP)).apply()
@@ -60,13 +68,14 @@ class DatabaseReleaseSource @Inject constructor(@ApplicationContext context: Con
                     preferences.edit().remove("manifest").remove("signature").apply()
                 }
                 choose(best, false)
+                blocked?.let { _description.value = it.upgradeMessage() + " 本次可使用兼容版本 ${best.version}。" }
                 best
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 // 无法联网时按约定回到 APK 的固定版本，不使用未经验证的新配置。
-                choose(builtin, true)
-                builtin
+                choose(base, true)
+                base
             }
         }
     }
@@ -84,12 +93,13 @@ class DatabaseReleaseSource @Inject constructor(@ApplicationContext context: Con
     fun fallback() { choose(builtin, true) }
 
     /** 本地导入允许内置包和此前通过签名验证的新包，不为导入发起网络请求。 */
-    fun importCandidates(): List<DatabaseRelease> = listOfNotNull(builtin, selected, cached()).distinctBy { it.sha256 }
+    fun importCandidates(): List<DatabaseRelease> = listOfNotNull(bundled, builtin, selected, cached())
+        .filter { it.supports(BuildConfig.VERSION_CODE) && it.sha256.isNotBlank() }.distinctBy { it.sha256 }
 
     private fun cached(): DatabaseRelease? = try {
         val bytes = android.util.Base64.decode(preferences.getString("manifest", ""), android.util.Base64.NO_WRAP)
         val signature = android.util.Base64.decode(preferences.getString("signature", ""), android.util.Base64.NO_WRAP)
-        policy.verify(bytes, signature).takeIf { it.version > builtin.version }
+        policy.verify(bytes, signature).takeIf { it.version > builtin.version && it.supports(BuildConfig.VERSION_CODE) }
     } catch (_: Exception) { null }
 
     private fun choose(data: DatabaseRelease, fallback: Boolean) {

@@ -1,0 +1,35 @@
+name: 诗文勘误
+description: 反馈错字、缺文、作者归属或版本差异
+title: "[勘误] "
+body:
+  - type: input
+    id: work
+    attributes:
+      label: 篇名与作者
+      placeholder: 例如 王𡌴《小蓬莱歌》
+    validations:
+      required: true
+  - type: textarea
+    id: passage
+    attributes:
+      label: 应用中显示的文字
+      description: 请贴出原句或截图，最好带上前后文。截图请遮挡个人信息。
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 你发现了什么？
+      description: 可以写建议改法，也可以只指出疑点。不同版本的用字也欢迎补充。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 参考出处（选填）
+      description: 书名、版本、卷页、影印本或公开链接均可。
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本、数据版本和机型（选填）
+      description: 如果生僻字显示为方框，请尽量附上机型与 Android 版本。

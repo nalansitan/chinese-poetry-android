@@ -1,26 +1,10 @@
 # GitHub Release 与离线数据包
 
-推荐将 APK 和数据库分开发布：数据库使用 `data-2026-11-06` 这样的独立 tag，
-应用使用 `v1.3`。仅 `v*` 触发 APK 工作流。不要把数据库提交进 Git 或 Git LFS。
+应用使用 `v1.4` 一类的 tag，由 GitHub Actions 构建 APK。新数据包使用 `corpus-*` 并设为非 Latest，避免覆盖应用的下载入口。v1.2 存在数据合并问题，v1.2、v1.3 也不理解最低应用版本。不要再向这两个版本能识别的 `data-*` 通道发布新包。
 
-## 1. 生成数据库附件
+## 1. 准备数据
 
-先按 `server/README.md` 生成数据库，停止写入并完成 WAL checkpoint，再运行：
-
-```bash
-python3 scripts/package_database.py server/poetry.db /tmp/poetry-data-release
-```
-
-输出 `poetry.db.gz`、`database-manifest.json` 和压缩包的 `SHA256SUMS`。
-发布前记录数据来源 commit、获取日期和本项目 commit 到 Release 描述。
-
-```bash
-gh release create data-2026-11-06 /tmp/poetry-data-release/* \
-  --latest=false --title '诗词数据 2026-11-06' --notes '首次初始化数据包；下载后在应用首页选择本地导入。'
-```
-
-以上命令会公开发布附件，请在检查数据来源和文件内容后执行。数据库 Release 必须公开，
-地址固定到具体 tag，不要使用 `latest`，也不要覆盖已发布的同名附件。
+从已发布的干净底库生成[兼容的升级副本](edition.md)，保留旧 ID。检查用户活动、收藏、完整性和外键。数据库不提交 Git。打包、签名、上传命令见下文“清单签名”。
 
 ## 2. 配置 APK 构建
 
@@ -37,7 +21,7 @@ GitHub 仓库 Settings → Environments 创建 `release`，配置以下 Secrets
 Actions Variables：
 
 ```text
-POETRY_DATABASE_URL=https://github.com/nalansitan/chinese-poetry-android/releases/download/data-2026-11-06/poetry.db.gz
+POETRY_DATABASE_URL=https://github.com/nalansitan/chinese-poetry-android/releases/download/data-2026-11-07/poetry.db.gz
 POETRY_DATABASE_SHA256=<database-manifest.json 中的 database_sha256>
 ```
 
@@ -55,13 +39,13 @@ APK 版本检查已独立使用 GitHub Releases API，不需要自建服务。�
 ./gradlew test lint assembleRelease
 ```
 
-当前 `versionName = "1.3"`、`versionCode = 10300`，对应 tag 为 `v1.3`。
+当前 `versionName = "1.4"`、`versionCode = 10400`，对应 tag 为 `v1.4`。
 每次升级须增加版本号，并遵守 `major * 10000 + minor * 100 + patch`。
 确认变更已提交并推送后，再创建并推送 tag：
 
 ```bash
-git tag v1.3
-git push origin v1.3
+git tag v1.4
+git push origin v1.4
 ```
 
 工作流运行测试、lint、Release 构建和签名验证，再发布 APK 与 `SHA256SUMS`。
@@ -190,15 +174,16 @@ SQLite `integrity_check` 返回 `ok`，外键检查无违规，包含 341,634 �
 `Content-Range: bytes 0-15/62452272`，响应体为正确 gzip 文件头，确认当前链接支持分段下载。
 此网络检查不代表中国大陆所有网络的可达性，也不代替真机断点续传测试。
 
-## 动态初始化数据（2026-11-07）
+## v1.4 数据包选择
 
-新版客户端在**首次初始化、尚未安装数据库时**检查 GitHub 数据 Release；已经初始化的用户
-不会自动替换内容库，收藏和阅读历史迁移仍是单独的后续工作。
+新装时优先选择兼容的已验签数据。随 APK 提供本期清单与签名，离线导入无需先访问 GitHub。手动检查时，若最新签名包要求更高版本，显示最低版本并提供“检查应用更新”入口。缓存读取和安装均需满足版本要求。旧用户主动更新时按 ID 合并，保留收藏和历史。
+
+`min_app_version_code` 为应用 versionCode，签名覆盖此字段。缺失或低于 10400 的新清单会被拒绝。应用升级不改变已安装数据版本，成功合并后才记录新版本。
 
 - 内置的 URL、数据库 SHA-256 和 `DATABASE_VERSION` 构成保底配置。当前版本号为 `2026110701`。
 - 检查整个过程共用 8 秒网络预算；最多查看最近 100 个 Release 中最新的 3 个带签名清单的数据 Release。
 - 每次进程启动最多选择一次，一小时内复用已验证清单；缓存使用前重新验签。
-- 只识别 `data-*` 正式 Release，排除草稿和 prerelease。应用的 `v*` 与 APK 检查独立。
+- 只识别 `corpus-*` 正式 Release，排除草稿和 prerelease。应用的 `v*` 与 APK 检查独立。
 - 新包必须具有更大的 `data_version`、受支持的 `schema_version = 1`，且清单签名、URL 和附件大小有效。
 - 没有可用新版、无法连接、超时或清单无效时使用内置版本；新版下载、摘要校验或安装失败时只回退一次。
 - 保底版本本身仍需联网下载。完全离线时可导入内置包；此前已验签并缓存的新包也可以本地导入。
@@ -216,9 +201,10 @@ APK 的 `app/src/main/assets/database-signing-cert.der` 是**公开证书**，�
 
 ```json
 {
-  "data_version": 2026110801,
+  "data_version": 2026122302,
+  "min_app_version_code": 10400,
   "schema_version": 1,
-  "download_url": "https://github.com/nalansitan/chinese-poetry-android/releases/download/data-2026-11-08/poetry.db.gz",
+  "download_url": "https://github.com/nalansitan/chinese-poetry-android/releases/download/corpus-2026-12-23-02/poetry.db.gz",
   "database_sha256": "<解压后的数据库 SHA-256>",
   "database_size": 142266368,
   "archive_size": 62452272
@@ -231,19 +217,19 @@ APK 的 `app/src/main/assets/database-signing-cert.der` 是**公开证书**，�
 后续发布新数据（替换为实际新版本，不覆盖旧 Release 附件）：
 
 ```bash
-python3 scripts/package_database.py server/poetry.db dist/data-2026-11-08 \
-  --data-version 2026110801 \
-  --download-url https://github.com/nalansitan/chinese-poetry-android/releases/download/data-2026-11-08/poetry.db.gz
+python3 scripts/package_database.py dist/edition-v2/poetry.db dist/corpus-2026-12-23-02 \
+  --data-version 2026122302 --min-app-version-code 10400 \
+  --download-url https://github.com/nalansitan/chinese-poetry-android/releases/download/corpus-2026-12-23-02/poetry.db.gz
 # 补全清单中的来源 commit、获取/生成时间等信息后再签名。
-cp NOTICE dist/data-2026-11-08/NOTICE
+cp NOTICE dist/corpus-2026-12-23-02/NOTICE
 mise exec -- java scripts/SignDatabaseManifest.java \
-  dist/data-2026-11-08/database-manifest.json keystore.properties
+  dist/corpus-2026-12-23-02/database-manifest.json keystore.properties app/src/main/assets/database-signing-cert.der
 # 签名工具同时更新 SHA256SUMS，覆盖数据包、清单、签名和附加说明。
-gh release create data-2026-11-08 dist/data-2026-11-08/* \
-  --latest=false --title '诗词数据库 2026-11-08' --notes-file /path/to/release-notes.md
+gh release create corpus-2026-12-23-02 dist/corpus-2026-12-23-02/* \
+  --latest=false --title '诗词数据库 2026-12-23' --notes-file /path/to/release-notes.md
 ```
 
-仅更新初始化数据时不需要构建 APK，也不用改 Actions 中的保底变量。
+仅发布后续兼容数据时不必构建 APK。若希望新 APK 离线识别新包，同时将对应的 database-manifest.json 和 database-manifest.sig 放入 app/src/main/assets，更新快照测试。保底下载地址、摘要及版本应对应同一份已发布的兼容资源。
 若后续发新版 APK 并想更换它的保底数据，应同步配置 `POETRY_DATABASE_URL`、
 `POETRY_DATABASE_SHA256`、`POETRY_DATABASE_VERSION` 三项变量。
 

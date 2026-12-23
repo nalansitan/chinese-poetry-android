@@ -1,144 +1,40 @@
-# 古诗词
+# 古诗词 · Android
 
-一款开源的 Android 离线古诗词阅读应用。项目基于
-[chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)
-开源古诗词数据，将原始数据格式化并转换为本地 SQLite 数据库。应用在首次启动时下载或导入诗词数据库，
-之后即可长期离线阅读、搜索和收藏古诗词。
+**记得一句诗，想不起篇名？** 输入“月落乌啼”，就能找到张继的《枫桥夜泊》。也可以从《郑伯克段于鄢》开始，按卷读完《古文观止》。
 
-An open-source offline Chinese poetry reader for Android. It formats data from
-[chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)
-and stores it in a local SQLite database. The database can be downloaded or imported from a local file during
-initial setup; afterward, poems can be read, searched, and saved offline.
+[下载 Android 应用](https://github.com/nalansitan/chinese-poetry-android/releases/latest) · [离线数据包](https://github.com/nalansitan/chinese-poetry-android/releases/tag/corpus-2026-12-23-02) · [提交勘误](https://github.com/nalansitan/chinese-poetry-android/issues/new?template=correction.yml) · [更新日志](CHANGELOG.md)
 
-[下载最新版](https://github.com/nalansitan/chinese-poetry-android/releases/latest) · [更新日志](CHANGELOG.md)
+开源中文诗文阅读器，支持 Android 7.0 及以上。首次下载或导入数据后，阅读、搜索和收藏都可以离线使用。
 
-## 项目结构
+## 读什么，怎么读
 
-```
-.
-├── app/                    # Android 应用（Kotlin + Jetpack Compose）
-├── server/                 # 数据服务端（Python + FastAPI）
-│   ├── poetry_data_server.py   # API 服务
-│   ├── data_converter.py       # 数据转换工具
-│   └── pyproject.toml
-└── docs/                   # 架构、数据与开发文档
-```
+- **从诗句找作品。** 按篇名、作者或正文搜索，多个关键词用空格隔开。也可以按朝代、作者或分类浏览。
+- **从短诗读到长文。** 收录《诗经》《楚辞》、唐诗、宋诗、宋词、元曲等。《古文观止》按原书 12 卷排列，共 222 篇，长文按自然段横排。
+- **下次接着读。** 收藏喜欢的篇目，从最近浏览回到读过的作品。首页每天推荐诗词。
+- **读到缺字时有迹可查。** 应用内置生僻字字体。底本中的方块会显示为“〔缺〕”或“〔缺2字〕”等标记，篇末注释说明已知情况。数字按占位符计，实际缺字数可能不同。
 
-详细开发文档见 [docs/README.md](docs/README.md)，后续维护计划见 [TODO.md](TODO.md)。
+数据版 `2026122302` 共收录 **341,856 篇**，其中唐诗 57,244 篇、宋诗 251,020 篇、宋词 21,019 篇。数量按数据库记录统计，包含残篇和异文。部分篇目尚无译文或赏析。
 
-## 技术栈
+## 安装和更新
 
-### Android 端
-- **语言**: Kotlin
-- **UI**: Jetpack Compose
-- **架构**: MVVM + Clean Architecture
-- **数据库**: Room
-- **依赖注入**: Hilt
-- **网络**: Retrofit + OkHttp
+1. 在[应用发布页](https://github.com/nalansitan/chinese-poetry-android/releases/latest)下载 APK。老用户直接覆盖安装，请保留应用数据。
+2. 首次使用可在应用内下载。也可以[下载约 60 MiB 的 poetry.db.gz](https://github.com/nalansitan/chinese-poetry-android/releases/download/corpus-2026-12-23-02/poetry.db.gz)，传到手机后选择“从本地导入数据包”，无需解压。
+3. 已有数据库时，在「设置 → 检查数据更新」获取新版本。应用核对签名、文件摘要和最低版本要求，再按作品 ID 合并内容，保留收藏和浏览历史。
 
-### 服务端
-- **语言**: Python 3.9+
-- **框架**: FastAPI
-- **依赖管理**: Poetry
-- **部署**: Nginx + Uvicorn
+**新数据包需要 v1.4 或更高版本。** v1.2 和 v1.3 无法识别新通道，请先更新应用。v1.3 已内置《古文观止》和首批勘误，更新数据库后这些篇目不会重复添加。以后若新版数据要求更高的应用版本，设置页会提示先升级，原有内容仍可阅读。
 
-## 快速开始
+## 一起校勘
 
-### 1. 准备数据（推荐 GitHub Release 数据包）
+发现错字、缺句、署名有误，或手边的版本与应用不同，欢迎[提交勘误 Issue](https://github.com/nalansitan/chinese-poetry-android/issues/new?template=correction.yml)。写下**篇名、作者、原句和疑点**就能帮我定位。有书名、卷页、影印本或链接更好。如果只是某台手机显示方框，也欢迎附上截图和机型。
 
-无需自建服务器的压缩包下载、本地导入和完整发布步骤见 [GitHub Release 指南](docs/github-release.md)。
+我会持续核对大家提交的问题，记录改动依据，随数据更新发布。遇到有分歧的版本，会尽量说明异文和出处。暂时找不到可靠依据的缺文会保留标记。
 
-`server/` 保留数据转换工具和历史服务代码；当前应用以 GitHub Release 为分发渠道，不提供自建服务配置入口。
+接下来，我会优先复核《全宋词》的疑似错漏，补充残篇的版本说明，陆续收录更多古文。也欢迎[推荐想读的篇目](https://github.com/nalansitan/chinese-poetry-android/issues/new)，或反馈阅读和检索体验。
 
-### 2. 运行 Android 应用
+## 来源与开发
 
-使用 Android Studio 打开项目，同步 Gradle 后运行。命令行构建可复制 `local.properties.example`，或设置标准的 `ANDROID_HOME` 环境变量；项目不要求提交 `local.properties`。
+主要文本来自 [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)，扩展字形取自 [遍黑体 Plangothic](https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project)。项目代码采用 [MIT](LICENSE)，字体子集按 [SIL OFL 1.1](app/src/main/assets/Plangothic-OFL.txt) 分发。详见[数据与校勘依据](DATA_SOURCES.md)、[版权声明](NOTICE)和[隐私说明](PRIVACY.md)。
 
-### 3. Android 正式包签名与打包
+[构建指南](docs/build.md) · [项目文档](docs/README.md) · [维护计划](TODO.md) · [参与贡献](CONTRIBUTING.md)
 
-项目已支持通过根目录的 `keystore.properties` 自动读取签名配置。
-
-1. 生成签名证书：
-
-```bash
-keytool -genkeypair \
-  -v \
-  -keystore chinese-poetry-android-release-keystore.jks \
-  -alias chinese_poetry_release \
-  -keyalg RSA \
-  -keysize 2048 \
-  -validity 10000
-```
-
-2. 在项目根目录创建 `keystore.properties`：
-
-```properties
-STORE_FILE=chinese-poetry-android-release-keystore.jks
-STORE_PASSWORD=你的密码
-KEY_ALIAS=chinese_poetry_release
-KEY_PASSWORD=你的密码
-```
-
-3. 构建正式包：
-
-```bash
-./gradlew assembleRelease
-```
-
-APK 输出目录：
-`app/build/outputs/apk/release/chinese-poetry-android-v<version>-release.apk`
-
-同步到服务端：
-```bash
-rsync -av app/build/outputs/apk/release/chinese-poetry-android-v*-release.apk \
-  your-server:/opt/chinese-poetry-android/server/public/apk/
-```
-
-4. 如需应用商店分发，构建 AAB：
-
-```bash
-./gradlew bundleRelease
-```
-
-AAB 输出目录：
-`app/build/outputs/bundle/release/app-release.aab`
-
-说明：
-- 未提供 `keystore.properties` 时，项目仍可正常进行日常开发编译。
-- `chinese-poetry-android-release-keystore.jks` 和 `keystore.properties` 请务必妥善备份，不要提交到版本库。
-- GitHub Release 工作流支持 `POETRY_DATABASE_URL` + `POETRY_DATABASE_SHA256` 直接分发数据库。签名文件和密码配置在 Actions Secrets 中，详见发布指南。
-- 发布版本的 `versionCode` 使用 `major * 10000 + minor * 100 + patch`（缺少 patch 时按 0）；工作流会同时校验 tag、`versionName` 和 `versionCode`。
-
-## 数据更新
-
-在设置中点击“检查数据更新”，检查 GitHub 中有签名清单的 `data-*` Release。
-发现新版后下载并校验数据包，在事务中按 ID 合并诗词与作者，保留收藏、浏览历史及新包中缺失的旧记录。
-网络或校验失败时保留本地数据。数据发布流程见 [GitHub Release 指南](docs/github-release.md)。
-
-## 功能特性
-
-- [x] 离线阅读（30万+首诗词）
-- [x] 首次启动检查签名数据清单，优先下载兼容新版，失败回退内置版本
-- [x] GitHub 数据版本检查与保留用户记录的内容更新
-- [x] 公开 HTTPS 数据包、gzip 解压与本地文件导入
-- [x] 收藏、搜索、分类浏览
-- [x] 竖排/横排切换
-- [x] 古风文艺界面
-
-## 数据来源
-
-[chinese-poetry](https://github.com/chinese-poetry/chinese-poetry) - 中华古诗词数据库
-
-包含：
-- 唐诗（5.5万首）
-- 宋诗（26万首）
-- 宋词（2.1万首，首批校勘 3 处）
-- 古文观止（12 卷 222 篇）
-- 诗经
-- 论语
-
-[阅读与校勘设计](docs/reading-design.md) · [数据检测及升级实现](docs/edition.md) · [校勘来源及授权](DATA_SOURCES.md)
-
-## License
-
-项目代码采用 [MIT License](LICENSE)。数据来源、版权与再分发声明见 [DATA_SOURCES.md](DATA_SOURCES.md) 和 [NOTICE](NOTICE)。隐私相关说明见 [PRIVACY.md](PRIVACY.md)。
+An open-source Android reader for classical Chinese poetry and prose. Download the collection once, then read, search and save favorites offline.

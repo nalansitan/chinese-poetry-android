@@ -9,6 +9,10 @@ class SignDatabaseManifest {
             throw new IllegalArgumentException("Usage: java scripts/SignDatabaseManifest.java MANIFEST KEYSTORE_PROPERTIES [PUBLIC_CERTIFICATE_OUTPUT]");
         }
         Path manifest = Path.of(args[0]);
+        if (!Files.readString(manifest).contains("/releases/download/corpus-") ||
+                !Files.readString(manifest).contains("\"min_app_version_code\"")) {
+            throw new IllegalArgumentException("Use the version-gated corpus release packager");
+        }
         Path propertiesPath = Path.of(args[1]).toAbsolutePath();
         Properties properties = new Properties();
         try (var input = Files.newInputStream(propertiesPath)) { properties.load(input); }
@@ -39,7 +43,7 @@ class SignDatabaseManifest {
             }
             Files.write(manifest.resolveSibling("database-manifest.sig"), signature);
             StringBuilder checksums = new StringBuilder();
-            for (String name : List.of("poetry.db.gz", "database-manifest.json", "database-manifest.sig", "validation-report.json", "NOTICE")) {
+            for (String name : List.of("poetry.db.gz", "database-manifest.json", "database-manifest.sig", "validation-report.json", "NOTICE", "DATA_SOURCES.md")) {
                 Path asset = manifest.resolveSibling(name);
                 if (!Files.isRegularFile(asset)) continue;
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");

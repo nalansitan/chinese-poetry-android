@@ -64,7 +64,7 @@ fun PoetryAboutDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "一应古诗词收录与阅读应用，\n收录唐诗、宋诗、宋词、诗经、论语等 35万+ 首古诗词。",
+                    text = "从《诗经》到唐诗宋词，再读《古文观止》。收录 34 万余篇诗词与古文，下载一次，随时离线阅读。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = PoetryColors.DarkBrown
                 )
@@ -73,9 +73,25 @@ fun PoetryAboutDialog(
 
                 AboutInfoRow("版本", versionName)
                 AboutInfoRow("作者", "纳兰斯坦、爱因容若")
-                AboutInfoRow("数据来源", "开源项目")
+                AboutInfoRow("主要底本", "chinese-poetry")
+                Text(
+                    text = "我会持续校勘错字、核对异文，陆续收录更多古文。若发现错误，欢迎附上篇名、原句和参考出处，在 GitHub 提交 Issue。",
+                    style = MaterialTheme.typography.bodySmall
+                )
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AboutLinkRow(
+                        title = "提交勘误",
+                        subtitle = "在 GitHub 提交 Issue",
+                        icon = Icons.Default.OpenInNew,
+                        onClick = { openLink("https://github.com/nalansitan/chinese-poetry-android/issues/new?template=correction.yml") }
+                    )
+                    AboutLinkRow(
+                        title = "数据来源与字体授权",
+                        subtitle = "查看底本、校勘依据和许可",
+                        icon = Icons.Default.OpenInNew,
+                        onClick = { openLink("https://github.com/nalansitan/chinese-poetry-android/blob/main/DATA_SOURCES.md") }
+                    )
                     AboutLinkRow(
                         title = "项目 GitHub",
                         subtitle = "源码 · 版本发布 · 问题反馈",

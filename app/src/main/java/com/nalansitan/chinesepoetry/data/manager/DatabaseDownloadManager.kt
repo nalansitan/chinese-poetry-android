@@ -7,6 +7,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.security.MessageDigest
 import android.net.Uri
+import com.nalansitan.chinesepoetry.BuildConfig
 import android.database.sqlite.SQLiteDatabase
 import com.nalansitan.chinesepoetry.data.local.database.DatabasePackage
 import kotlinx.coroutines.CancellationException
@@ -149,6 +150,7 @@ class DatabaseDownloadManager @Inject constructor(
     }
 
     private suspend fun downloadAndInstall(data: DatabaseRelease, update: Boolean = false): Boolean {
+        check(data.supports(BuildConfig.VERSION_CODE)) { data.upgradeMessage() }
         _downloadState.value = DownloadState.Downloading(0)
 
         // 不同数据版本不共用断点文件，避免跨文件拼接。
@@ -294,6 +296,7 @@ class DatabaseDownloadManager @Inject constructor(
     }
 
     private fun installPackage(input: java.io.InputStream, allowed: List<DatabaseRelease>, update: Boolean = false): Boolean {
+        check(allowed.isNotEmpty() && allowed.all { it.supports(BuildConfig.VERSION_CODE) }) { "数据包不兼容，请先更新应用" }
         _downloadState.value = DownloadState.Installing
         val unpacked = File(context.cacheDir, "poetry-unpacked.db.tmp")
         try {

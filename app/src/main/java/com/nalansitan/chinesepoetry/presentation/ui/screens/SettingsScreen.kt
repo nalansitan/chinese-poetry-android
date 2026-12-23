@@ -160,11 +160,20 @@ fun SettingsScreen(
                     },
                     onClick = { viewModel.checkForDataUpdate() }
                 )
+                if (uiState.needsAppUpdate && !uiState.checkingData) {
+                    SettingsActionItem(
+                        icon = Icons.Default.Download,
+                        title = "先更新应用",
+                        subtitle = "现有内容仍可阅读，升级后再检查数据更新",
+                        actionText = "检查应用更新",
+                        onAction = { viewModel.checkForAppUpdate() }
+                    )
+                }
                 if (uiState.canUpdateData && !uiState.checkingData) {
                     SettingsActionItem(
                         icon = Icons.Default.Download,
                         title = "下载并更新数据",
-                        subtitle = "保留收藏和浏览历史，无需更新应用",
+                        subtitle = "按作品更新，保留收藏和浏览历史",
                         actionText = "更新",
                         onAction = { viewModel.startDataUpdate() }
                     )
