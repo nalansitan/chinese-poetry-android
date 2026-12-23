@@ -38,6 +38,18 @@ class DatabaseReleasePolicyTest {
         return map
     }
 
+    @Test fun dataNotesAreOptionalAndCoveredByManifestSignature() {
+        val release = data(2).copy(releaseNotes = "补充校勘说明")
+        val manifest = bytes(release)
+        val signature = sign(manifest)
+        assertEquals(release, policy.verify(manifest, signature))
+        assertThrows(IllegalArgumentException::class.java) {
+            policy.verify(bytes(release.copy(releaseNotes = "已修改")), signature)
+        }
+        val legacy = bytes(data(2))
+        assertNull(policy.verify(legacy, sign(legacy)).releaseNotes)
+    }
+
     @Test fun acceptsValidSignatureAndRejectsTampering() {
         val original = bytes(data(2))
         assertEquals(data(2), policy.verify(original, sign(original)))

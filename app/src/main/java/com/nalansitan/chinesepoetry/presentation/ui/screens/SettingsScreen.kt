@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.TextRotationNone
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.AlertDialog
@@ -215,7 +215,7 @@ fun SettingsScreen(
                         SettingsActionItem(
                             icon = Icons.Default.Download,
                             title = "立即更新应用",
-                            subtitle = status.changelog,
+                            changelog = status.changelog,
                             actionText = "下载",
                             onAction = { viewModel.startAppUpdate() }
                         )
@@ -235,7 +235,7 @@ fun SettingsScreen(
                         SettingsActionItem(
                             icon = Icons.Default.Download,
                             title = "立即安装更新",
-                            subtitle = status.changelog.ifBlank { "下载已完成，若系统没有自动弹出安装页，可点这里继续安装" },
+                            changelog = status.changelog,
                             actionText = "安装",
                             onAction = { viewModel.startAppUpdate() }
                         )
@@ -530,7 +530,8 @@ private fun DarkModeDialog(
 private fun SettingsActionItem(
     icon: ImageVector,
     title: String,
-    subtitle: String,
+    subtitle: String = "",
+    changelog: String = "",
     actionText: String,
     onAction: () -> Unit
 ) {
@@ -558,17 +559,44 @@ private fun SettingsActionItem(
                 color = PoetryColors.InkBlack
             )
 
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = PoetryColors.MediumGray
-            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PoetryColors.MediumGray
+                )
+            }
         }
 
         TextButton(onClick = onAction) {
             Text(
                 text = actionText,
                 color = PoetryColors.CinnabarRed
+            )
+        }
+    }
+
+    if (changelog.isNotBlank()) {
+        var showNotes by remember(changelog) { mutableStateOf(false) }
+        TextButton(
+            onClick = { showNotes = true },
+            modifier = Modifier.padding(start = 44.dp)
+        ) {
+            Text("查看更新说明", color = PoetryColors.CinnabarRed)
+        }
+        if (showNotes) {
+            AlertDialog(
+                onDismissRequest = { showNotes = false },
+                title = { Text("更新说明") },
+                text = {
+                    Text(
+                        changelog,
+                        modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { showNotes = false }) { Text("关闭") }
+                }
             )
         }
     }

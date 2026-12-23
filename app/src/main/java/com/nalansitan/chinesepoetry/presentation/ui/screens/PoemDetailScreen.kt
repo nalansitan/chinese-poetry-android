@@ -53,8 +53,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.nalansitan.chinesepoetry.data.local.entity.PoemType
 import com.nalansitan.chinesepoetry.domain.model.Poem
+import com.nalansitan.chinesepoetry.data.local.entity.PoemType
 import com.nalansitan.chinesepoetry.domain.model.markGaps
 import com.nalansitan.chinesepoetry.domain.model.onlyPlaceholders
 import com.nalansitan.chinesepoetry.presentation.ui.components.LoadingState
@@ -255,7 +255,7 @@ private fun PoemDetailContent(
         
         // 标题
         Text(
-            text = poem.title,
+            text = if (poem.type == PoemType.SONG_CI) poem.title else poem.getDisplayTitle(),
             style = MaterialTheme.typography.displayMedium,
             color = PoetryColors.InkBlack,
             textAlign = TextAlign.Center
@@ -289,11 +289,11 @@ private fun PoemDetailContent(
         // 诗词内容
         if (poem.content.onlyPlaceholders()) {
             Text("原文仅存占位符，待核对", color = PoetryColors.MediumGray)
-        } else if (poem.type == PoemType.GUWEN) {
-            Text("古文观止 · ${poem.chapter.orEmpty()}", color = PoetryColors.MediumGray)
+        } else if (poem.proseSource != null) {
+            Text(poem.proseSource.orEmpty(), color = PoetryColors.MediumGray)
             poem.content.forEach { paragraph ->
                 Text(
-                    text = "　　$paragraph",
+                    text = "　　${paragraph.markGaps()}",
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     style = MaterialTheme.typography.bodyLarge,
                     color = PoetryColors.DarkBrown

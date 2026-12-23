@@ -81,7 +81,10 @@ class DataStoreManager(private val context: Context) {
         .map { preferences -> preferences[APP_LAST_CHECK_TIME] ?: 0 }
 
     val hasPendingAppUpdate: Flow<Boolean> = context.dataStore.data
-        .map { preferences -> (preferences[HAS_PENDING_APP_UPDATE] ?: 0) == 1 }
+        .map { preferences ->
+            preferences[HAS_PENDING_APP_UPDATE] == 1 &&
+                (preferences[AVAILABLE_APP_VERSION_CODE] ?: 0) > com.nalansitan.chinesepoetry.BuildConfig.VERSION_CODE
+        }
 
     val availableAppVersionCode: Flow<Int> = context.dataStore.data
         .map { preferences -> preferences[AVAILABLE_APP_VERSION_CODE] ?: 0 }

@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
-import androidx.sqlite.db.SimpleSQLiteQuery
 
 /**
  * 诗词仓库实现
@@ -62,6 +61,7 @@ class PoemRepositoryImpl @Inject constructor(
     }
 
     override fun getPoemsByType(type: PoemType): Flow<PagingData<Poem>> {
+        if (type == PoemType.CHU_CI) return getCollection(type.value)
         return Pager(
             config = PagingConfig(
                 pageSize = 20,
@@ -96,6 +96,11 @@ class PoemRepositoryImpl @Inject constructor(
             pagingData.map { it.toDomainModel() }
         }
     }
+
+    override fun getCollection(key: String): Flow<PagingData<Poem>> =
+        Pager(PagingConfig(pageSize = 20, enablePlaceholders = false)) {
+            poemDao.searchRaw(collectionQuery(key))
+        }.flow.map { page -> page.map { it.toDomainModel() } }
 
     override fun searchPoems(query: String): Flow<PagingData<Poem>> {
         val searchQuery = buildSearchQuery(query)
@@ -210,40 +215,5 @@ class PoemRepositoryImpl @Inject constructor(
             isFavorite = isFavorite,
             createdAt = createdAt
         )
-    }
-
-    private fun buildSearchQuery(query: String): SimpleSQLiteQuery {
-        val keywords = query
-            .trim()
-            .split(Regex("\\s+"))
-            .filter { it.isNotBlank() }
-
-        if (keywords.isEmpty()) {
-            return SimpleSQLiteQuery("SELECT * FROM poems ORDER BY id ASC")
-        }
-
-        val args = mutableListOf<Any>()
-        val whereClauses = keywords.map { keyword ->
-            val likeValue = "%$keyword%"
-            repeat(3) { args += likeValue }
-            "(title LIKE ? OR author_name LIKE ? OR content LIKE ?)"
-        }
-
-        val titleScore = keywords.joinToString(" + ") { "CASE WHEN title LIKE ? THEN 2 ELSE 0 END" }
-        val authorScore = keywords.joinToString(" + ") { "CASE WHEN author_name LIKE ? THEN 1 ELSE 0 END" }
-        keywords.forEach { keyword -> args += "%$keyword%" }
-        keywords.forEach { keyword -> args += "%$keyword%" }
-
-        val sql = buildString {
-            append("SELECT * FROM poems WHERE ")
-            append(whereClauses.joinToString(" AND "))
-            append(" ORDER BY (")
-            append(titleScore)
-            append(" + ")
-            append(authorScore)
-            append(") DESC, id ASC")
-        }
-
-        return SimpleSQLiteQuery(sql, args.toTypedArray())
     }
 }

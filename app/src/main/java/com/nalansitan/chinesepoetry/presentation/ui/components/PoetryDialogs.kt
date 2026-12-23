@@ -27,7 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.History
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -39,6 +41,13 @@ fun PoetryAboutDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val versions: VersionsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val history by produceState<VersionHistory?>(null) { value = versions.read() }
+    var showHistory by rememberSaveable { mutableStateOf(false) }
+    if (showHistory && history != null) {
+        VersionHistoryDialog(requireNotNull(history)) { showHistory = false }
+        return
+    }
     val openLink: (String) -> Unit = { url ->
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -71,7 +80,11 @@ fun PoetryAboutDialog(
 
                 HorizontalDivider(color = PoetryColors.DividerColor)
 
-                AboutInfoRow("版本", versionName)
+                AboutInfoRow("应用版本", versionName)
+                AboutInfoRow("数据版本", history?.current ?: "读取中…")
+                AboutLinkRow("更新历史", "应用与数据版本说明", Icons.Default.History, external = false) {
+                    showHistory = true
+                }
                 AboutInfoRow("作者", "纳兰斯坦、爱因容若")
                 AboutInfoRow("主要底本", "chinese-poetry")
                 Text(
@@ -164,6 +177,7 @@ private fun AboutLinkRow(
     title: String,
     subtitle: String,
     icon: ImageVector,
+    external: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(
@@ -183,7 +197,7 @@ private fun AboutLinkRow(
                 Text(title, style = MaterialTheme.typography.titleSmall, color = PoetryColors.InkBlack)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = PoetryColors.LightInk)
             }
-            Icon(Icons.Default.OpenInNew, contentDescription = "打开外部链接",
+            if (external) Icon(Icons.Default.OpenInNew, contentDescription = "打开外部链接",
                 tint = PoetryColors.LightInk, modifier = Modifier.size(18.dp))
         }
     }

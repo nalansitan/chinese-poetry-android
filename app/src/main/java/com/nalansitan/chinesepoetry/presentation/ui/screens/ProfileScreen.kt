@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -229,24 +228,21 @@ private fun MenuItemRow(item: MenuItem) {
             modifier = Modifier.size(24.dp)
         )
         
-        Text(
-            text = item.label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = PoetryColors.InkBlack,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 16.dp)
-        )
-
-        if (item.showBadge) {
-            BadgedBox(
-                badge = {
-                    Badge(containerColor = PoetryColors.CinnabarRed)
-                },
-                modifier = Modifier.padding(end = 12.dp)
-            ) {}
+        Row(
+            modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = item.label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = PoetryColors.InkBlack
+            )
+            if (item.showBadge) {
+                Badge(containerColor = PoetryColors.CinnabarRed)
+            }
         }
-        
+
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,

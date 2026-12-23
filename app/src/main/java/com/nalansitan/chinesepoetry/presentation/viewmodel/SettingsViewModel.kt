@@ -107,35 +107,17 @@ class SettingsViewModel @Inject constructor(
                     downloadUrl = values[4] as String,
                     forceUpdate = values[5] as Boolean
                 )
-            }.collect { pendingUpdate ->
-                _uiState.update { currentState ->
-                    val syncedStatus = when {
-                        currentState.appUpdateStatus is AppUpdateUiStatus.Downloading -> currentState.appUpdateStatus
-                        currentState.appUpdateStatus is AppUpdateUiStatus.Checking -> currentState.appUpdateStatus
-                        pendingUpdate.hasUpdate -> AppUpdateUiStatus.HasUpdate(
-                            versionCode = pendingUpdate.versionCode,
-                            versionName = pendingUpdate.versionName,
-                            changelog = pendingUpdate.changelog,
-                            downloadUrl = pendingUpdate.downloadUrl,
-                            forceUpdate = pendingUpdate.forceUpdate
-                        )
-                        currentState.appUpdateStatus is AppUpdateUiStatus.ReadyToInstall -> {
-                            if (pendingUpdate.hasUpdate) currentState.appUpdateStatus else AppUpdateUiStatus.Idle
-                        }
-                        else -> AppUpdateUiStatus.Idle
-                    }
-                    currentState.copy(
-                        hasPendingAppUpdate = pendingUpdate.hasUpdate,
-                        appUpdateStatus = syncedStatus
-                    )
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            appUpdateManager.updateState.collect { state ->
+            }.combine(appUpdateManager.updateState) { pending, state ->
                 val uiStatus = when (state) {
-                    is AppUpdateState.Idle -> AppUpdateUiStatus.Idle
+                    is AppUpdateState.Idle -> if (pending.hasUpdate) {
+                        AppUpdateUiStatus.HasUpdate(
+                            versionCode = pending.versionCode,
+                            versionName = pending.versionName,
+                            changelog = pending.changelog,
+                            downloadUrl = pending.downloadUrl,
+                            forceUpdate = pending.forceUpdate
+                        )
+                    } else AppUpdateUiStatus.Idle
                     is AppUpdateState.Checking -> AppUpdateUiStatus.Checking
                     is AppUpdateState.NoUpdate -> AppUpdateUiStatus.NoUpdate(state.currentVersionName)
                     is AppUpdateState.HasUpdate -> state.versionInfo.toHasUpdateUiStatus()
@@ -147,7 +129,9 @@ class SettingsViewModel @Inject constructor(
                     is AppUpdateState.ReadyToInstall -> state.versionInfo.toReadyToInstallUiStatus()
                     is AppUpdateState.Error -> AppUpdateUiStatus.Error(state.message)
                 }
-                _uiState.update { it.copy(appUpdateStatus = uiStatus) }
+                pending.hasUpdate to uiStatus
+            }.collect { (hasUpdate, uiStatus) ->
+                _uiState.update { it.copy(hasPendingAppUpdate = hasUpdate, appUpdateStatus = uiStatus) }
             }
         }
     }

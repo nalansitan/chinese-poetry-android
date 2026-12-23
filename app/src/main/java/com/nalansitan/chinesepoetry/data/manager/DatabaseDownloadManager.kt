@@ -325,7 +325,12 @@ class DatabaseDownloadManager @Inject constructor(
             }
             context.getSharedPreferences("database_install_info", Context.MODE_PRIVATE).edit()
                 .putLong("data_version", installedVersion?.version ?: 0)
-                .putString("database_sha256", hash).apply()
+                .putString("database_sha256", hash)
+                .apply {
+                    installedVersion?.releaseNotes?.takeIf { it.isNotBlank() }?.let {
+                        putString("notes_${installedVersion.version}", it)
+                    }
+                }.apply()
             _downloadState.value = DownloadState.Success
             return true
         } finally {

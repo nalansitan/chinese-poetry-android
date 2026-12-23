@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import androidx.sqlite.db.SupportSQLiteQuery
 
 private const val RECOMMENDABLE =
-    "type != 'guwen' AND instr(content, '�') = 0 AND instr(content, '□□□□□') = 0"
+    "type NOT IN ('guwen','lun_yu','si_shu','you_meng_ying') AND instr(content, '�') = 0 AND instr(content, '□□□□□') = 0"
 
 /**
  * 诗词数据访问对象

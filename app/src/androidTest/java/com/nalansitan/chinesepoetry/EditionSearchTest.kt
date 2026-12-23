@@ -1,11 +1,15 @@
 package com.nalansitan.chinesepoetry
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
+import com.nalansitan.chinesepoetry.data.local.prefs.DataStoreManager
 import com.nalansitan.chinesepoetry.presentation.MainActivity
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -33,6 +37,41 @@ class EditionSearchTest {
         error("未找到 $label")
     }
 
+    private fun click(label: String) {
+        val node = find(label) { it.text?.toString() == label }
+        val button = generateSequence(node) { it.parent }.first { it.isClickable }
+        assertTrue(button.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+
+    @Test fun libraryAndOfflineHistory() {
+        assumeTrue(context.packageName.endsWith(".editiontest"))
+        val activity = instrumentation.startActivitySync(
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        fun back() {
+            instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            SystemClock.sleep(600)
+        }
+        try {
+            click("全部典籍")
+            click("论语")
+            find("学而") { it.text?.contains("第1篇 · 学而") == true }
+            back()
+            click("古文名篇")
+            find("桃花源记") { it.text?.contains("桃花源记") == true }
+            back()
+            back()
+            click("我的")
+            click("关于")
+            click("更新历史")
+            find("当前版本") { it.text?.contains("v${BuildConfig.VERSION_NAME} · 当前") == true }
+            click("数据版本")
+            find("数据说明") { it.text?.contains("2026122302") == true }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
     @Test fun searchByPassageAndOpenArticle() {
         assumeTrue(context.packageName.endsWith(".editiontest"))
         val activity = instrumentation.startActivitySync(
@@ -52,6 +91,43 @@ class EditionSearchTest {
             find("古文卷名") { it.text?.contains("古文观止 · 卷一・周文") == true }
         } finally {
             instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun longReleaseNotesKeepDownloadBesideTitle() = runBlocking {
+        assumeTrue(context.packageName.endsWith(".editiontest"))
+        val prefs = DataStoreManager(context)
+        val lastCheck = prefs.appLastCheckTime.first()
+        assumeTrue(prefs.availableAppVersionCode.first() == 0)
+
+        fun bounds(label: String) = Rect().also { rect ->
+            find(label) { it.text?.toString() == label }.getBoundsInScreen(rect)
+        }
+
+        try {
+            prefs.updateAppLastCheckTime()
+            prefs.setPendingAppUpdate(true, BuildConfig.VERSION_CODE)
+            assertTrue(!prefs.hasPendingAppUpdate.first())
+            prefs.setPendingAppUpdate(true, BuildConfig.VERSION_CODE + 1, "测试版", "更新说明内容。\n".repeat(120))
+            assertTrue(prefs.hasPendingAppUpdate.first())
+            val activity = instrumentation.startActivitySync(
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            try {
+                click("我的")
+                click("设置")
+                val title = bounds("立即更新应用")
+                val download = bounds("下载")
+                assertTrue(download.left >= title.right && download.centerY() in title.top..title.bottom)
+                click("查看更新说明")
+                click("关闭")
+                assertTrue(!bounds("下载").isEmpty)
+            } finally {
+                instrumentation.runOnMainSync { activity.finish() }
+            }
+        } finally {
+            prefs.setPendingAppUpdate(false)
+            prefs.updateAppLastCheckTime(lastCheck)
         }
     }
 }

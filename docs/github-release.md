@@ -39,13 +39,17 @@ APK 版本检查已独立使用 GitHub Releases API，不需要自建服务。�
 ./gradlew test lint assembleRelease
 ```
 
-当前 `versionName = "1.4"`、`versionCode = 10400`，对应 tag 为 `v1.4`。
+v1.5 使用 `versionName = "1.5"`、`versionCode = 10500`。正式发布时使用 tag `v1.5`。
+
+每次发版先在 `app/src/main/assets/releases.json` 添加版本、标题和说明，按新到旧排列。运行 `python3 scripts/release_notes.py` 生成 CHANGELOG.md，CI 通过 `--check` 确认同步。用 `python3 scripts/release_notes.py --version 1.5` 预览 GitHub 正文。推送版本标签时，发布工作流使用同一命令生成说明。上述本地脚本不会创建 Release。
+
+数据打包可使用 `--release-notes "此版本的校勘摘要"`，最多 4096 个 UTF-8 字节。该字段随清单一起签名，应用成功安装数据后离线保存。旧清单无需重新签名。
 每次升级须增加版本号，并遵守 `major * 10000 + minor * 100 + patch`。
 确认变更已提交并推送后，再创建并推送 tag：
 
 ```bash
-git tag v1.4
-git push origin v1.4
+git tag v1.5
+git push origin v1.5
 ```
 
 工作流运行测试、lint、Release 构建和签名验证，再发布 APK 与 `SHA256SUMS`。

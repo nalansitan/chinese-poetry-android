@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
  * 诗词仓库接口
  */
 interface PoemRepository {
+    fun getCollection(key: String): Flow<PagingData<Poem>>
 
     /**
      * 根据ID获取诗词

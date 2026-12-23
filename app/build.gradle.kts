@@ -53,8 +53,8 @@ android {
         minSdk = 24
         targetSdk = 34
         // major * 10000 + minor * 100 + patch；Release 工作流会强制校验。
-        versionCode = 10400
-        versionName = "1.4"
+        versionCode = 10500
+        versionName = "1.5"
 
         buildConfigField("long", "DATABASE_VERSION", "${databaseVersion.get()}L")
         buildConfigField("String", "DATABASE_URL", buildConfigString(databaseUrl.get()))

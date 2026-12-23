@@ -14,7 +14,8 @@ data class DatabaseRelease(
     @SerializedName("database_sha256") val sha256: String,
     @SerializedName("database_size") val databaseSize: Long,
     @SerializedName("archive_size") val archiveSize: Long,
-    @SerializedName("min_app_version_code") val minAppVersionCode: Int = 10400
+    @SerializedName("min_app_version_code") val minAppVersionCode: Int = 10400,
+    @SerializedName("release_notes") val releaseNotes: String? = null
 ) {
     fun supports(appCode: Int) = appCode >= minAppVersionCode && schemaVersion == 1
 

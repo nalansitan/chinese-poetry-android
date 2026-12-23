@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ import com.nalansitan.chinesepoetry.presentation.viewmodel.HomeViewModel
 @Composable
 fun HomeScreen(
     onPoemClick: (String) -> Unit,
+    onLibraryClick: () -> Unit,
     onCategoryClick: (String) -> Unit,
     onSearchClick: () -> Unit,
     onAuthorsClick: () -> Unit,
@@ -156,14 +158,14 @@ fun HomeScreen(
             
             // 分类入口
             item {
-                Text(
-                    text = "分类浏览",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = PoetryColors.InkBlack
-                )
-                
-                Spacer(modifier = Modifier.height(12.dp))
-                
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("分类浏览", style = MaterialTheme.typography.headlineSmall, color = PoetryColors.InkBlack)
+                    TextButton(onClick = onLibraryClick) {
+                        Text("全部典籍", color = PoetryColors.CinnabarRed)
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(horizontal = 4.dp)

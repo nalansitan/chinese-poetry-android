@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,7 +74,7 @@ fun PoemCard(
                 Spacer(modifier = Modifier.height(12.dp))
                 
                 Text(
-                    text = poem.content.previewText(poem.type == PoemType.GUWEN),
+                    text = poem.content.previewText(poem.proseSource != null),
                     style = MaterialTheme.typography.bodyMedium,
                     color = PoetryColors.LightInk,
                     maxLines = 2,
@@ -121,8 +120,10 @@ fun DailyPoemCard(
             
             // 标题
             Text(
-                text = poem.title,
+                text = poem.getDisplayTitle(),
                 style = MaterialTheme.typography.displaySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 color = PoetryColors.InkBlack
             )
             
@@ -138,45 +139,23 @@ fun DailyPoemCard(
             
             Spacer(modifier = Modifier.height(20.dp))
             
-            // 内容（显示前4句）
-            poem.content.take(4).forEach { line ->
-                WrappedPoemCardLine(
-                    text = line.markGaps(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = PoetryColors.DarkBrown,
-                    modifier = Modifier.padding(vertical = 2.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun WrappedPoemCardLine(
-    text: String,
-    style: TextStyle,
-    color: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier
-) {
-    val textMeasurer = rememberTextMeasurer()
-
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val wrappedLines = remember(text, style, constraints.maxWidth) {
-            wrapPoemLine(
-                text = text,
-                textMeasurer = textMeasurer,
-                style = style,
-                maxWidthPx = constraints.maxWidth
-            )
-        }
-
-        Column {
-            wrappedLines.forEach { wrappedLine ->
+            // 按实际排版后的行数限制首页预览，长词不挤走目录入口。
+            val measurer = rememberTextMeasurer()
+            val style = MaterialTheme.typography.bodyLarge
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val width = constraints.maxWidth
+                val preview = remember(poem.content, style, width, measurer) {
+                    poem.content.asSequence().take(4).flatMap { line ->
+                        wrapPoemLine(line.markGaps(), measurer, style, width)
+                    }.take(5).joinToString("\n")
+                }
                 Text(
-                    text = wrappedLine,
+                    text = preview,
                     style = style,
-                    color = color,
+                    color = PoetryColors.DarkBrown,
                     textAlign = TextAlign.Center,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

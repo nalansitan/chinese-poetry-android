@@ -46,6 +46,7 @@ import com.nalansitan.chinesepoetry.presentation.navigation.Screen
 import com.nalansitan.chinesepoetry.presentation.ui.screens.ExploreScreen
 import com.nalansitan.chinesepoetry.presentation.ui.screens.FavoritesScreen
 import com.nalansitan.chinesepoetry.presentation.ui.screens.HomeScreen
+import com.nalansitan.chinesepoetry.presentation.ui.screens.LibraryScreen
 import com.nalansitan.chinesepoetry.presentation.ui.screens.HistoryScreen
 import com.nalansitan.chinesepoetry.presentation.ui.screens.InitialDownloadScreen
 import com.nalansitan.chinesepoetry.presentation.ui.screens.PoemDetailScreen
@@ -192,6 +193,7 @@ fun PoetryApp(hasPendingUpdate: Boolean) {
         ) {
             composable(Screen.Home.route) {
                 HomeScreen(
+                    onLibraryClick = { navController.navigate(Screen.Library.route) },
                     onPoemClick = { poemId ->
                         navController.navigate(Screen.PoemDetail.createRoute(poemId))
                     },
@@ -210,6 +212,12 @@ fun PoetryApp(hasPendingUpdate: Boolean) {
                 )
             }
             
+            composable(Screen.Library.route) {
+                LibraryScreen(onBack = { navController.popBackStack() }) { key ->
+                    navController.navigate(Screen.PoemList.createRoute(type = key))
+                }
+            }
+
             composable(Screen.Explore.route) {
                 ExploreScreen(
                     onPoemClick = { poemId ->

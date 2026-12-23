@@ -67,3 +67,15 @@ Hilt 模块职责：
 底部导航包含首页、发现、收藏和“我的”。诗词详情、诗词列表、搜索、设置及历史记录使用独立路由。新增页面时，应在 `Screen` 中定义路由，并由 `MainActivity` 统一组装导航图。
 
 应用版本检查由 `GitHubReleaseSource` 直接读取公开 GitHub Releases，独立于可选的诗词更新 API。成功响应与 ETag 本地缓存，限流按服务端响应头退避；APK 使用公开附件 URL 下载。
+
+应用更新提示由 `DataStoreManager.hasPendingAppUpdate` 同时检查待更新标记和缓存版本号，覆盖安装后会忽略已安装或更旧的版本。“我的”菜单将红点和标题放入同一行。设置页将更新说明放在独立滚动的弹窗内，说明长度不影响操作按钮的位置。
+
+## v1.5 目录和搜索
+
+`LibraryScreen` 从首页独立路由进入，复用 `PoemList`、分页和详情。常规分类沿用 `PoemType`。专题在 `Library.kt` 中维护名称和有序作品 ID 列表，构成随 APK 分发的多对多关联。古文名篇合并各专题并按首次出现顺序去重。卷次仍由作品的 chapter 提供。新专题只添加引用，校勘继续沿用原 ID，Room 表结构和数据库版本均不变。
+
+`LibraryQueries.kt` 对专题绑定 ID，对《论语》和《孟子》绑定篇名顺序，用 CASE 排序。《孟子》《大学》《中庸》以 si_shu 和 chapter 分组。《楚辞》以 section 和 title 共同排序，区分同名篇。《幽梦影》只对官方五位顺序编号生成序号标题，其他 ID 沿用底库标题。别称只扩展古文篇名，查询参数全部绑定，每个关键词须匹配。按精确题名、别称、部分题名、作者、正文计分，同分用 ID 排序。`Poem.proseSource` 决定自然段横排和列表摘要。
+
+`VersionsViewModel` 离线读取 releases.json，用 DatabaseDownloadManager.installedDataVersion() 获取已安装版本。数据库合并标记优先于安装偏好。签名清单可选 release_notes。只有在数据校验并安装成功后才按版本保存，未附说明的新版本显示占位提示。APK 与数据库分别演进，目录不触发数据下载。
+
+独立包 .editiontest 使用官方底库运行 LibraryTest，校验目录条数、篇序、ID、常见乱码和别称排名。跨专题读写验证在 Room 事务中执行并回滚。EditionSearchTest 覆盖首页入口、四书、名篇、离线历史及长日志下的更新按钮。

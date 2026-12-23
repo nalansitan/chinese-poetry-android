@@ -2,6 +2,7 @@ package com.nalansitan.chinesepoetry.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.nalansitan.chinesepoetry.domain.model.Library
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
@@ -43,8 +44,9 @@ class PoemListViewModel @Inject constructor(
             when {
                 query.isNotBlank() -> poemRepository.searchPoems(query)
                 typeFilter != null -> {
-                    val type = PoemType.fromValue(typeFilter)
-                    poemRepository.getPoemsByType(type)
+                    if (typeFilter in Library.books || typeFilter in Library.selections) {
+                        poemRepository.getCollection(typeFilter)
+                    } else poemRepository.getPoemsByType(PoemType.fromValue(typeFilter))
                 }
                 dynastyFilter != null -> {
                     val dynasty = Dynasty.fromValue(dynastyFilter)
@@ -71,7 +73,7 @@ class PoemListViewModel @Inject constructor(
     fun getTitle(): String {
         return when {
             typeFilter != null -> {
-                when (PoemType.fromValue(typeFilter)) {
+                Library.selections[typeFilter]?.name ?: Library.books[typeFilter] ?: when (PoemType.fromValue(typeFilter)) {
                     PoemType.TANG_SHI -> "唐诗"
                     PoemType.SONG_SHI -> "宋诗"
                     PoemType.SONG_CI -> "宋词"
@@ -85,7 +87,7 @@ class PoemListViewModel @Inject constructor(
                     PoemType.CAO_CAO -> "曹操诗集"
                     PoemType.YOU_MENG_YING -> "幽梦影"
                     PoemType.GUWEN -> "古文观止"
-                    PoemType.SI_SHU -> "四书五经"
+                    PoemType.SI_SHU -> "四书"
                     PoemType.UNKNOWN -> "其他"
                 }
             }

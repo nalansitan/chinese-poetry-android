@@ -11,7 +11,9 @@ from typing import Optional
 
 def package_database(database: Path, output: Path, *, data_version: Optional[int] = None,
                      download_url: Optional[str] = None, schema_version: int = 1,
-                     min_app_version_code: Optional[int] = None) -> dict:
+                     min_app_version_code: Optional[int] = None, release_notes: Optional[str] = None) -> dict:
+    if release_notes is not None and (not data_version or not release_notes.strip() or len(release_notes.encode()) > 4096):
+        raise ValueError("Expected signed release notes of 1 to 4096 UTF-8 bytes")
     if (data_version is None) != (download_url is None):
         raise ValueError("data_version and download_url must be provided together")
     if (data_version is None) != (min_app_version_code is None):
@@ -52,8 +54,10 @@ def package_database(database: Path, output: Path, *, data_version: Optional[int
     }
     if data_version is not None:
         manifest.update(data_version=data_version, min_app_version_code=min_app_version_code, schema_version=schema_version, download_url=download_url)
+    if release_notes:
+        manifest["release_notes"] = release_notes.strip()
     (output / "database-manifest.sig").unlink(missing_ok=True)
-    (output / "database-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (output / "database-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     (output / "SHA256SUMS").write_text(f"{manifest['archive_sha256']}  poetry.db.gz\n")
     return manifest
 
@@ -64,9 +68,10 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--data-version", type=int)
     parser.add_argument("--min-app-version-code", type=int)
+    parser.add_argument("--release-notes")
     parser.add_argument("--download-url")
     parser.add_argument("--schema-version", type=int, default=1)
     args = parser.parse_args()
     print(json.dumps(package_database(args.database, args.output, data_version=args.data_version,
                                       download_url=args.download_url, schema_version=args.schema_version,
-                                      min_app_version_code=args.min_app_version_code), indent=2))
+                                      min_app_version_code=args.min_app_version_code, release_notes=args.release_notes), indent=2))

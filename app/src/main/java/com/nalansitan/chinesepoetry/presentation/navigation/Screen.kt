@@ -41,6 +41,7 @@ sealed class Screen(
         }
     }
     
+    data object Library : Screen("library", "全部典籍", Icons.Default.Book)
     data object Search : Screen("search", "搜索", Icons.Default.Explore)
     data object Settings : Screen("settings", "设置", Icons.Default.Person)
     data object History : Screen("history", "阅读历史", Icons.Default.Book)

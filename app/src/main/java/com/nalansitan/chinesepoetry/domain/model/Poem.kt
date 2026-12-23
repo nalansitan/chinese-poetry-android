@@ -35,7 +35,26 @@ data class Poem(
     val distinctRhythmic: String?
         get() = rhythmic?.takeIf { it.isNotBlank() && it != title }
 
+    val proseSource: String?
+        get() = when (type) {
+            PoemType.GUWEN -> "古文观止 · ${chapter.orEmpty()}"
+            PoemType.LUN_YU -> "四书 · 论语"
+            PoemType.SI_SHU -> "四书 · ${chapter.orEmpty()}"
+            PoemType.YOU_MENG_YING -> "幽梦影"
+            else -> null
+        }
+
     fun getDisplayTitle(): String {
+        if (type == PoemType.SI_SHU && title == "大学·大学") return "大学"
+        if (type == PoemType.CHU_CI && !section.isNullOrBlank() && section != title) return "$section · $title"
+        if (type == PoemType.YOU_MENG_YING) {
+            val ordinal = id.removePrefix("清_you_meng_ying_")
+            if (ordinal.length == 5) ordinal.toIntOrNull()?.let { return "幽梦影 · 第${it + 1}则" }
+        }
+        if (type == PoemType.LUN_YU) {
+            val index = Library.analects.indexOf(title)
+            if (index >= 0) return "第${index + 1}篇 · ${title.removeSuffix("篇")}"
+        }
         return if (distinctRhythmic != null && type == PoemType.SONG_CI) {
             "$rhythmic · $title"
         } else {
