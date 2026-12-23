@@ -21,7 +21,7 @@
 </p>
 
 <details>
-<summary>更多截图 · 发现、全部典籍、古文阅读、收藏、阅读历史与设置</summary>
+<summary>📸 <strong>点击展开，查看更多截图（6 张）</strong> · 发现、全部典籍、古文阅读、收藏、阅读历史与设置</summary>
 
 <p align="center">
   <a href="docs/screenshots/discover.png"><img src="docs/screenshots/discover.png" width="32%" alt="发现"></a>

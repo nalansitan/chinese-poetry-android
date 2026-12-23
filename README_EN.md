@@ -21,7 +21,7 @@ Read, search and bookmark classical Chinese poetry and prose offline on Android 
 </p>
 
 <details>
-<summary>More screenshots · Discover, library, prose, favorites, history and settings</summary>
+<summary>📸 <strong>Click to view 6 more screenshots</strong> · Discover, library, prose, favorites, history and settings</summary>
 
 <p align="center">
   <a href="docs/screenshots/discover.png"><img src="docs/screenshots/discover.png" width="32%" alt="Discover"></a>
