@@ -18,6 +18,41 @@ Repository 实现（data）
 
 依赖应从外层指向抽象：表现层调用领域仓库接口，数据层实现接口并处理本地与远程数据。UI 不直接操作 DAO 或 Retrofit。
 
+## 离线数据流
+
+应用和数据包分别发布。下图展示官方数据包从制作到阅读的路径，可选的自建 API 见[数据与 API](data-and-api.md)。
+
+```mermaid
+flowchart TD
+    subgraph build["构建与发布"]
+        source["上游 JSON"] --> convert["data_converter.py 转换"]
+        convert --> fresh["新建 SQLite 库"]
+        base["历史发布底库"] --> revise["quality.py 在副本上应用校勘"]
+        revise --> pack["检查完整性、压缩并计算摘要"]
+        pack --> sign["签署版本清单"]
+        sign --> release["GitHub 数据 Release"]
+    end
+    subgraph client["Android 客户端"]
+        manifest["验证清单签名及最低应用版本"] --> download["下载兼容的数据包"]
+        localFile["首次安装时选择本地包"] --> known["筛选应用已知的兼容版本"]
+        download --> check["解压并核对 SHA-256、长度和 SQLite 完整性"]
+        known --> check
+        check --> mode{"已有数据库？"}
+        mode -->|否| install["首次安装并适配 Room"]
+        mode -->|是| merge["按作品 ID 在事务中合并"]
+        install --> edition["应用内置校勘"]
+        merge --> edition
+        edition --> room["Room / SQLite"]
+        room --> ui["离线搜索、阅读与收藏"]
+    end
+    release --> manifest
+    release -->|手动传到手机| localFile
+```
+
+**旧库升级需要稳定的作品 ID。** 从上游重新转换得到的库与历史发布库使用不同的 ID，不能直接合并到老用户的库中。官方升级包沿用历史底库，合并时保留本地收藏和阅读活动。详见[两条构建路径](edition.md#两条构建路径)。
+
+首次下载也可回退到 APK 配置的固定数据包。离线导入时，客户端从内置、已选择或已缓存的版本中匹配摘要，无须临时联网获取清单。
+
 ## 目录职责
 
 ```text
