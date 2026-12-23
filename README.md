@@ -12,13 +12,34 @@
 一款开源古诗文阅读器。首次下载或导入数据后，阅读、搜索和收藏都可以离线使用。支持 Android 7.0 及以上。
 
 <p align="center">
-  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="24%" alt="首页每日一诗与分类浏览"></a>
-  <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" width="24%" alt="全部典籍中的四书与古文专题"></a>
-  <a href="docs/screenshots/search.png"><img src="docs/screenshots/search.png" width="24%" alt="用“初，郑武公娶于申”搜到《郑伯克段于鄢》"></a>
-  <a href="docs/screenshots/article.png"><img src="docs/screenshots/article.png" width="24%" alt="《郑伯克段于鄢》按自然段排版的正文"></a>
+  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="24%" alt="每日一诗"></a>
+  <a href="docs/screenshots/search.png"><img src="docs/screenshots/search.png" width="24%" alt="搜索“月落乌啼”"></a>
+  <a href="docs/screenshots/tang.png"><img src="docs/screenshots/tang.png" width="24%" alt="张继《枫桥夜泊》"></a>
+  <a href="docs/screenshots/song.png"><img src="docs/screenshots/song.png" width="24%" alt="苏轼《水调歌头》"></a>
   <br>
-  <sub>每日一诗 · 全部典籍 · 原句搜索 · 古文阅读</sub>
+  <sub>每日一诗 · 搜索“月落乌啼” · 张继《枫桥夜泊》 · 苏轼《水调歌头》</sub>
 </p>
+
+<details>
+<summary>更多截图 · 发现、全部典籍、古文阅读、收藏、阅读历史与设置</summary>
+
+<p align="center">
+  <a href="docs/screenshots/discover.png"><img src="docs/screenshots/discover.png" width="32%" alt="发现"></a>
+  <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" width="32%" alt="全部典籍"></a>
+  <a href="docs/screenshots/article.png"><img src="docs/screenshots/article.png" width="32%" alt="古文阅读"></a>
+  <br>
+  <sub>发现 · 全部典籍 · 古文阅读</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/favorites.png"><img src="docs/screenshots/favorites.png" width="32%" alt="我的收藏"></a>
+  <a href="docs/screenshots/history.png"><img src="docs/screenshots/history.png" width="32%" alt="阅读历史"></a>
+  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="32%" alt="设置"></a>
+  <br>
+  <sub>我的收藏 · 阅读历史 · 设置</sub>
+</p>
+
+</details>
 
 **记得一句诗，想不起篇名？** 输入“月落乌啼”，就能找到张继的《枫桥夜泊》。也可以从《郑伯克段于鄢》开始，按卷读完《古文观止》。
 

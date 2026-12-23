@@ -12,13 +12,34 @@
 Read, search and bookmark classical Chinese poetry and prose offline on Android 7.0 or later.
 
 <p align="center">
-  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="24%" alt="Home with a daily poem"></a>
-  <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" width="24%" alt="Library with the Four Books and six prose themes"></a>
-  <a href="docs/screenshots/search.png"><img src="docs/screenshots/search.png" width="24%" alt="Search results for the opening line of a prose work"></a>
-  <a href="docs/screenshots/article.png"><img src="docs/screenshots/article.png" width="24%" alt="The opening of 郑伯克段于鄢 in paragraph view"></a>
+  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="24%" alt="Daily poem"></a>
+  <a href="docs/screenshots/search.png"><img src="docs/screenshots/search.png" width="24%" alt="Search by line"></a>
+  <a href="docs/screenshots/tang.png"><img src="docs/screenshots/tang.png" width="24%" alt="Tang poetry by Zhang Ji"></a>
+  <a href="docs/screenshots/song.png"><img src="docs/screenshots/song.png" width="24%" alt="Song lyrics by Su Shi"></a>
   <br>
-  <sub>Home · Library · Search · Reading</sub>
+  <sub>Daily poem · Search by line · Tang poetry by Zhang Ji · Song lyrics by Su Shi</sub>
 </p>
+
+<details>
+<summary>More screenshots · Discover, library, prose, favorites, history and settings</summary>
+
+<p align="center">
+  <a href="docs/screenshots/discover.png"><img src="docs/screenshots/discover.png" width="32%" alt="Discover"></a>
+  <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" width="32%" alt="Library"></a>
+  <a href="docs/screenshots/article.png"><img src="docs/screenshots/article.png" width="32%" alt="Classical prose"></a>
+  <br>
+  <sub>Discover · Library · Classical prose</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/favorites.png"><img src="docs/screenshots/favorites.png" width="32%" alt="Favorites"></a>
+  <a href="docs/screenshots/history.png"><img src="docs/screenshots/history.png" width="32%" alt="Reading history"></a>
+  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="32%" alt="Settings"></a>
+  <br>
+  <sub>Favorites · Reading history · Settings</sub>
+</p>
+
+</details>
 
 Remember a line but not the title? Search for **月落乌啼** (“the moon sets, a crow calls”) to find Zhang Ji’s *Night Mooring by Maple Bridge* (枫桥夜泊). The app interface and the texts are in Chinese.
 
